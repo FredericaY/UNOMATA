@@ -14,6 +14,7 @@
 | [GAME_DESIGN.md](GAME_DESIGN.md) | 玩法设计和待定决策；不代表全部已实现 |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | 当前模块、状态所有权、数据流与目标边界 |
 | [INTERFACE.md](INTERFACE.md) | Core / Unity 契约，区分实现与规划 |
+| [CORE_COMPATIBILITY.md](CORE_COMPATIBILITY.md) | Core 编译预检的实际不兼容诊断及后续单一源码 DLL 接入方案 |
 | [DEPENDENCIES.md](DEPENDENCIES.md) | 精确版本、安装方式与资产遗留 |
 | [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) | 长期阶段与交付标准 |
 | [AboutTheAnimation.md](AboutTheAnimation.md) | 动画历史诊断与瞄准恢复验收步骤 |

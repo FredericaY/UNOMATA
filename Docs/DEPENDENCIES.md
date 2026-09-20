@@ -146,7 +146,9 @@ manifest 配置了名为 Unity China 的 scoped registry：`https://packages.uni
 
 ## CardChainCore（独立.NET项目）
 
-Core 层采用**独立 .NET 8 控制台工程**方案：开发期在 `CardChainCore/` 内迭代，Phase 4 时一次性将 `src/Unomata.Core/*.cs` 复制到 `Assets/_Project/Scripts/Core/` 并配 `Unomata.Core.asmdef`（`noEngineReferences=true`）。`tests/` 与 `console/` 不迁入 Unity。
+Core 采用独立 .NET 8 类库、xUnit 测试和 Console 三项目，运行源码唯一位于 `CardChainCore/src/Unomata.Core/`。完整会话已实现；本轮没有新增运行时 NuGet 包或改变三个项目的目标框架。
+
+后续 Unity 接入采用同源生成 DLL 的方向，替代旧的人工复制源码方案；tests/console 不迁入。实际编译预检已发现 C# 9 文件作用域 namespace 和 netstandard2.1 泛型 Enum.GetValues 的限制，当前库尚未能在 Unity 使用。详见 [CORE_COMPATIBILITY.md](CORE_COMPATIBILITY.md)。
 
 ### 运行时依赖
 

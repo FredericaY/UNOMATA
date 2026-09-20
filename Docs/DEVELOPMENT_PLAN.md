@@ -8,7 +8,7 @@
 | 阶段 | 交付标准 | 当前状态 |
 |---|---|---|
 | Phase 0 环境与资产 | 工程、框架、资产与基础验证入口可用 | 工具环境已恢复；输入修复与场景验证通过，恢复阶段已获用户整体确认 |
-| Phase 1 Core | Console 可完整运行一次骇入，规则/事件/结束路径有测试 | A1–A3 已实现；A4–A7 未实现 |
+| Phase 1 Core | Console 可完整运行一次骇入，规则/事件/结束路径有测试 | A1–A7 已实现并通过独立自动验收；[complete-cardchain-session](../openspec/changes/archive/2026-09-19-complete-cardchain-session/proposal.md) 三份主规格已同步，28/28任务完成并归档 |
 | Phase 2 Unity TPS | 移动、瞄准、射击、受击、敌人和波次形成闭环 | 移动、瞄准、输入、射击、胶囊受击与音频已验收；敌人资产/动画/UI 已验收，当前人物小阶段完成；AI/波次及完整战斗闭环未完成，下一步另行讨论 |
 | Phase 3 副线 UI | 可显示牌、选项、计时、链数与反馈 | 未实现 |
 | Phase 4 双线联动 | Core 接入 Unity，骇入结果正确作用于目标 | 未实现 |
@@ -19,17 +19,19 @@
 
 恢复运行、输入及移动瞄准里程碑已完成，射击与胶囊受击已于 2026-09-19 验收；当前次序见 [TODO.md](TODO.md)。恢复历史见 [PROJECT_REVIEW.md](PROJECT_REVIEW.md)，射击证据见 [SHOOTING_BASELINE.md](SHOOTING_BASELINE.md)。格式校验通过不替代运行验收。
 
-2026-09-19 用户确认当前人物与基础战斗表现小阶段全部完成；本轮归档和 Git 收口后，下一步范围与优先级另行讨论。下列未完成阶段保留为规划参考，不代表已启动。
+2026-09-19 用户确认人物与基础战斗表现小阶段完成，随后统一骇入规则并授权创建 complete-cardchain-session。A4–A7 的完整 Core/Console 会话现已实现并通过自动验收；其余未完成阶段保留为后续规划。
 
 ## Phase 1 — 独立 Core
 
-- **A1 类型、A2 合法性与状态更新、A3 发牌器**：源码与测试存在，历史归档分别为 2026-05-26 / 05-26 / 05-27。SessionState、IsValidNext、ApplyPrev 已实现，不再列为未开始。
-- **A4 HackSession**：创建/启动、计时、合法选择与轮次、8 个正式事件；尚无源码。
-- **A5 奖励池**：basePot / maxPot、满档 latch、反转/王牌奖励、方向变化、溢出；先消除 factor 与溢出语义矛盾。
-- **A6 结束与结果**：TimeUp / WrongCard / Surrender、幂等结束、边界行为、HackResult。
-- **A7 Console**：真实会话演示，覆盖结束路径与死局响应；当前 Program 仅为 scaffold。
+A1–A7 已实现；[complete-cardchain-session](../openspec/changes/archive/2026-09-19-complete-cardchain-session/proposal.md) 合并交付 A4–A7，并补齐直接依赖的发牌器防护。
 
-依赖 A1 → A2 → A3 → A4 → A5 → A6 → A7。Core 不依赖 Unity，运行失败与测试失败须区分。正式验收为实际 build/test 成功及完整会话输出，不复用旧的示例日志作为结果。
+- A1–A3：保留类型和匹配规则，修复同轮反转牌值重复与共享可变牌池；逻辑48张及权重、有解率和洗牌契约保持。
+- A4：HackSession 构造/启动、外部计时、当前轮选牌、8个正式事件、数据快照和生命周期边界。
+- A5：动态 MaxPot、单向满档、H 冻结、后续溢出计数；刚满档不计溢出。
+- A6：TimeUp/WrongCard/Surrender 唯一结束及只读 HackResult；三种原因保留收益，满档标记供 Unity 后续执行免罚。
+- A7：默认 all 及五种 Console 场景，固定 seed/输入可重放、有限步完成、异常非零退出；真实演示 10/12/15 对应 H=1.2、溢出3。
+
+实际 build 零警告、完整318项测试通过，Console 默认/单模式/错误参数及失败分支验证通过；证据与边界见 [TODO](TODO.md)。Core 编译预检已执行，直接 Unity 源码及 netstandard2.1 候选构建均定位到不兼容，见 [报告](CORE_COMPATIBILITY.md)；该调查完成不等于 Unity 已接入。
 
 ## Phase 2 — Unity TPS
 
@@ -54,20 +56,20 @@
 
 ## Phase 3 — 副线 UI
 
-目标仍为世界空间骇入面板：当前牌、3–5 个选项、倒计时、链数、满档/失败反馈。UI 可以基于明确的模拟数据并行原型，但完整联动以实际 Core 契约验收为前提。“曾计划冻结接口”不表示 HackSession 已实现。
+目标仍为世界空间骇入面板：当前牌、3–5 个选项、倒计时、链数、满档/失败反馈。UI 可以基于明确的模拟数据并行原型，但完整联动以实际 Core 契约验收为前提。HackSession 已实现，但 UI 与 Unity 消费仍需独立接入验收。
 
 ## Phase 4 — 双线联动
 
 前置：完整 Core 与最小 TPS 闭环可验收。
 
-- 先验证 .NET 8 源码在 Unity 环境的编译兼容性，确定单一源码维护方式；历史“复制源码迁入”是原方案，尚未执行。
+- 根据 [Core 预检](CORE_COMPATIBILITY.md) 修复兼容 API，建立同源 Unity 库构建，再执行真实 Unity 导入/调用验证；历史复制源码方案已由单一源码 DLL 方案替代，实际接入尚未执行。
 - HackSystem 管理会话、Tick、订阅与结束；Linking 把 Core 事实转换为 Unity 命令，UI 只表现。
-- 复用射击 change 已实现并验收的敌人消费端换算（见 GAME_DESIGN 3.7.3），由 Linking 设置指定目标的 H；Core 如何从接龙/溢出产生 H 仍须在 A5/A6 前明确，禁止直接把 H 当剩余减免率。
-- 接入 SyncRate、弃牌/死局反应窗口、溢出充能；所有数值/惩罚待定项保持显式。
+- 复用射击 change 已实现并验收的敌人消费端换算（见 GAME_DESIGN 3.7.3），由 Linking 在会话结束时设置指定目标的 H。Core 的生成规则已确认：未满档用 `ChainCount / BasePot`，满档后用冻结的 `MaxPot / BasePot`；溢出只给回复充能，禁止直接把 H 当剩余减免率。
+- 接入 SyncRate、弃牌/死局反应窗口、溢出充能。满档后接错、超时、弃牌不扣血、不扣同步率且保留充能；F 在启动防误触窗口后新按下即主动弃牌。未满档惩罚及具体数值保持待定。
 - 验收正常与失败路径、重复结束、目标消失、场景退出、输入与事件清理。
 
 ## Phase 5–6 — 平衡、打磨与研究
 
-在闭环可玩后再调整波次参数、同步率、惩罚、效果持续时间、满档与溢出、充能缓存等。后续处理 VFX/音频/UI、美术和动画手感，并录制游玩结果，回答 [GAME_DESIGN.md](GAME_DESIGN.md) 的验证问题。
+在闭环可玩后再调整波次参数、同步率、未满档惩罚、效果持续时间、满档门槛与充能缓存等数值；满档免罚及溢出不再增加 H 是已确认规则。后续处理 VFX/音频/UI、美术和动画手感，并录制游玩结果，回答 [GAME_DESIGN.md](GAME_DESIGN.md) 的验证问题。
 
 详细旧清单保存在 [2026-06-01 快照](Archive/2026-06-01-DEVELOPMENT_PLAN.md)，仅用于追溯当时方案。

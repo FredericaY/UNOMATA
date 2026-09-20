@@ -2,6 +2,8 @@
 
 > 2026-09-19，用户确认“验收通过”。[unity-shooting-damage-loop](../openspec/changes/archive/2026-09-19-unity-shooting-damage-loop/proposal.md) 的 33/33 项任务完成，5 份正式规格已同步并归档；本次不提交或推送 Git。
 
+> 后续设计补充（2026-09-19）：骇入生成端现已确认满档后冻结 H、溢出仅给回复充能，规则见 [GAME_DESIGN.md](GAME_DESIGN.md) 3.7–3.8。下文“后续事项”保留射击验收当时的边界；本次仅统一设计，没有新增 Core 实现或重跑射击验收。
+
 ## 使用入口
 
 - 正式场景：`Assets/_Project/Scenes/SampleScene.unity`。

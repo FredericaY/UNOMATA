@@ -17,7 +17,9 @@ dotnet test CardChainCore/CardChainCore.sln --no-build
 dotnet run --project CardChainCore/console/Unomata.Core.Console
 ```
 
-Console 当前应输出 scaffold 提示；完整骇入演示尚未实现。2026-09-17 环境恢复时已实际重跑 139 项测试并通过；后续运行以新产生的结果为准。依赖版本与资产遗留见 [DEPENDENCIES.md](DEPENDENCIES.md)。
+Console 默认运行 timeup、wrong-card、surrender、deadlock、overflow 五种真实会话；可追加 `-- --scenario overflow` 单独查看满档后的 H 冻结与充能计数。完整 Core 现有318项测试，本次实际全部通过；2026-09-17 的139项是恢复阶段历史结果。
+
+可运行 `powershell -NoProfile -File Tools/Test-CardChainConsole.ps1` 检查各模式、错误参数、脚本失配/步数上限与重放。`Tools/Test-CoreCompatibility.ps1` 只做编译预检，脚本完成不表示编译通过；当前两个目标均有明确不兼容诊断，见 [CORE_COMPATIBILITY.md](CORE_COMPATIBILITY.md)。依赖版本与资产遗留见 [DEPENDENCIES.md](DEPENDENCIES.md)。
 
 可运行仓库检查助手：
 

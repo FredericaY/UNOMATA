@@ -6,7 +6,7 @@
 
 | 部分 | 路径 | 实际内容 |
 |---|---|---|
-| 独立 Core | `CardChainCore/src/Unomata.Core/` | net8.0 纯 C#；类型、规则、状态更新、选项生成 |
+| 独立 Core | `CardChainCore/src/Unomata.Core/` | net8.0 纯 C#；类型、规则、生成器、完整 HackSession/只读结果与 Console 演示 |
 | Unity Gameplay | `Assets/_Project/Scripts/Gameplay/` | GameApp、Player、Commands、Events、Audio、Shooting、Enemy 与 Wave 骨架 |
 | Unity Core / UI / Linking | `Assets/_Project/Scripts/` 对应目录 | 骇入相关目录尚无实现；独立 Core 尚未接入 Unity；射击准星和敌人头顶状态 UI 由 Gameplay 表现提供 |
 | 原型场景 | `Assets/_Project/Scenes/SampleScene.unity` | 当前角色、机甲射击与状态 UI 场景；射击与机甲表现均已验收归档 |
@@ -71,11 +71,13 @@ EnemyModel 注册表只保存值状态、碰撞体整数 ID 和去重水位；En
 
 ## Core 的现状与目标
 
-已存在的公开类型为 CardData、CardType、CardColor、ChainDirection、EndReason、ComboType、HackDifficultyConfig。SessionState、CardChainRules、OptionGenerator 是 internal，通过 InternalsVisibleTo 提供测试访问。
+公开类型已有 CardData、各枚举、HackDifficultyConfig、HackSession 和只读 HackResult；SessionState、CardChainRules、OptionGenerator 保持 internal，仅测试拥有内部访问权。Console 只使用正式公开 API。
 
-尚未实现：HackSession、HackResult、完整计时、奖励池与结束路径。ComboType 只有预留枚举，没有 Combo 检测。不存在 CardData.CanFollow；匹配规则依赖会话状态，由 CardChainRules 判定。Console 还不能演示完整骇入。
+HackSession 是单次、单线程、外部 Tick 驱动的权威会话，保存配置副本、规则状态、当前轮、计数及生命周期；查询与每个 OnNewRound 订阅者获得独立深复制。状态完整提交后才通知，写重入被拒绝，监听器错误在本批次通知完成后汇总报告。Result 保留全部合法链数，满档后 H 用冻结 MaxPot 计算，额外接牌只增加溢出量。
 
-[INTERFACE.md](INTERFACE.md) 保留目标会话契约；它不是现有 API 清单的替代品。
+OptionGenerator 按牌值无放回并保留两份 Reverse 的抽样权重，容量守卫按不同值计数；生成结果不再引用可变共享牌池。没有 CardData.CanFollow，也没有 Combo 或 TargetId 的占位实现。
+
+完整 Core 与五种 Console 演示已经通过自动验证；Unity 的实际库存/回血/惩罚、目标绑定、F/UI 和 H 时长仍未接入。当前接口见 [INTERFACE.md](INTERFACE.md)，验收结果见 [TODO](TODO.md)，已执行的编译预检及后续单一源码 DLL 方案见 [CORE_COMPATIBILITY.md](CORE_COMPATIBILITY.md)。
 
 ## 目标结构（尚未全部实施）
 
@@ -89,14 +91,15 @@ Core.HackSession 原生事件 → Linking → Unity 业务命令与表现事件
 ```
 
 - HackSystem 拥有会话创建、Tick、订阅、结束与释放；Controller 不再独立持有第二套权威会话。
-- Core 拥有卡牌规则、发牌、计时、奖励池与结果，禁止 Unity 依赖。
+- Core 拥有卡牌规则、发牌、计时、奖励池与结果，禁止 Unity 依赖。会话设计已确认：ChainCount 包含溢出，H 在未满档时按 ChainCount、满档后按冻结 MaxPot 除以 BasePot；额外接牌只产生回复充能对应的溢出计数，接龙状态与轮次照常更新；独立会话已实现，Unity 消费仍待接入。
 - System/Model 拥有敌人 HP、减免、波次和同步率；场景对象与显示由 Controller / View 管理。
-- Linking 负责不同领域之间的解释和转换，不能把“骇入削减系数”直接当作“敌人剩余减免率”。
-- Phase 4 前验证 Unity 兼容性与单一源码维护方案。旧计划中的复制迁入未执行，不保持两份人工同步源码。
+- Linking 负责不同领域之间的解释和转换，在会话结束时把结果 H 应用到指定目标，不能把“骇入削减系数”直接当作“敌人剩余减免率”。Unity 依据 latch / IsMaxReached 执行满档免罚，管理 HP、SyncRate、回复充能及效果持续时间；不能以 H>=1 代替满档状态。
+- Unity 输入层在启动防误触窗口内忽略 F，窗口后新按下 F 主动弃牌；Core 不感知按键窗口，计时与系统结束入口照常运行。
+- Core 编译预检已定位 C# 9 与泛型 Enum.GetValues 的兼容障碍；Phase 4 基于同源 DLL 方案修复并实际导入验证，不保持两份人工同步源码。
 
 ## 已知架构债与下一步
 
-瞄准/输入与 Build Settings 的恢复历史、仍待处理的 factor/溢出契约及 Core 迁入风险统一见 [PROJECT_REVIEW.md](PROJECT_REVIEW.md)；近期次序见 [TODO.md](TODO.md)。功能变更先补齐设计与可验证场景，不通过修改现状说明来掩盖问题。
+瞄准/输入与 Build Settings 的恢复历史及 Core 迁入风险见 [PROJECT_REVIEW.md](PROJECT_REVIEW.md)。H 冻结与溢出计数已由 Core 实现，Unity 免罚消费和 F 复用仍待接入；当前实现与目标契约见 [INTERFACE.md](INTERFACE.md)，近期范围见 [TODO.md](TODO.md)。功能变更先补齐设计与可验证场景，不通过修改现状说明来掩盖问题。
 
 ## Audio 场景清理补充（2026-09-18）
 

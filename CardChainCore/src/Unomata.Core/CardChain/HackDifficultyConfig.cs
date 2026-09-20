@@ -13,8 +13,8 @@ public sealed class HackDifficultyConfig
     public int OptionCount;
 
     /// <summary>
-    /// 目标接龙次数（basePot）。决定 <c>HackResult.DamageReductionFactor = chain / basePot</c> 的分母。
-    /// 与 maxPot / 满档 / 溢出无关——maxPot 由反转/王牌动态扩张。
+    /// 伤害收益基线（basePot）。H 未满档用 chain / basePot，满档后用冻结 maxPot / basePot。
+    /// maxPot 由未满档时接出的反转/王牌扩张；达到 basePot 不代表已锁定满档。
     /// </summary>
     public int TargetChainCount;
 
