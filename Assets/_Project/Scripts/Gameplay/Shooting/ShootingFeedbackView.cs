@@ -12,7 +12,11 @@ namespace Unomata.Gameplay
         private IArchitecture _architecture;
         private ShootingModel _model;
         private PlayerInputModel _input;
+        private GameplayClockModel _clock;
+        private GamePauseModel _pause;
         private IUnRegister _shotSubscription, _deathSubscription;
+        private IUnRegister _pauseSubscription;
+        private Guid _pauseContext;
         private GameObject _effectsRoot;
         private EffectPool _muzzles, _tracers, _impacts, _deaths;
         private ShotId _lastShot;
@@ -42,6 +46,8 @@ namespace Unomata.Gameplay
             _architecture = GameApp.Interface;
             _model = _architecture.GetModel<ShootingModel>();
             _input = _architecture.GetModel<PlayerInputModel>();
+            _clock = _architecture.GetModel<GameplayClockModel>();
+            _pause = _architecture.GetModel<GamePauseModel>();
             if (_effectsRoot == null)
             {
                 _effectsRoot = new GameObject("Shooting FX Runtime");
@@ -54,8 +60,15 @@ namespace Unomata.Gameplay
             }
             _shotSubscription = _architecture.RegisterEvent<ShotFiredEvent>(OnShot);
             _deathSubscription = _architecture.RegisterEvent<EnemyDiedEvent>(OnDeath);
+            _pauseSubscription = _architecture.RegisterEvent<GamePauseChangedEvent>(fact =>
+            {
+                if ((_clock != null && fact.Context == _clock.Context) || (fact.IsReleased && fact.Context == _pauseContext))
+                { _pauseContext = fact.Context; PauseEffects(fact.IsPaused); }
+            });
+            PauseEffects(_pause != null && _pause.IsPaused);
         }
-        private bool CanShow(Guid aimContext) => _focused && isActiveAndEnabled && ContextAlive &&
+        private bool CanShow(Guid aimContext) => !GameplayGate.IsBlocked(_clock, _pause, Time.frameCount) &&
+            _focused && isActiveAndEnabled && ContextAlive &&
             _pose != null && _pose.isActiveAndEnabled && _pose.IsInitialized && _pose.ContextId == aimContext;
         private void OnShot(ShotFiredEvent shot)
         {
@@ -79,12 +92,16 @@ namespace Unomata.Gameplay
         private void Update()
         {
             if (!ContextAlive) { ClearEffects(); Bind(); return; }
+            if (GameplayGate.IsBlocked(_clock, _pause, Time.frameCount)) { PauseEffects(true); return; }
+            PauseEffects(false);
+            if (!_focused && GameplayGate.IsManaged(_clock)) return;
             if (!_focused || _pose == null || !_pose.isActiveAndEnabled || !_pose.IsInitialized)
             { ClearEffects(); return; }
             _muzzles?.Update(); _tracers?.Update(); _impacts?.Update(); _deaths?.Update();
         }
         private void OnGUI()
         {
+            if (GameplayGate.IsBlocked(_clock, _pause, Time.frameCount)) return;
             if (!_focused || !ContextAlive || _input == null || !_input.IsAiming.Value || _pose == null || !_pose.IsInitialized) return;
             var previousColor = GUI.color;
             var center = new Vector2(Screen.width * .5f, Screen.height * .5f);
@@ -114,12 +131,19 @@ namespace Unomata.Gameplay
             _muzzles?.Clear(); _tracers?.Clear(); _impacts?.Clear(); _deaths?.Clear();
             _hitUntil = _killUntil = 0; _shotTime = -10;
         }
+        private void PauseEffects(bool paused)
+        {
+            _muzzles?.SetPaused(paused); _tracers?.SetPaused(paused);
+            _impacts?.SetPaused(paused); _deaths?.SetPaused(paused);
+        }
         private void Unsubscribe()
         {
             _shotSubscription?.UnRegister(); _deathSubscription?.UnRegister();
             _shotSubscription = _deathSubscription = null;
+            _pauseSubscription?.UnRegister(); _pauseSubscription = null;
         }
-        private void OnApplicationFocus(bool focused) { _focused = focused; if (!focused) ClearEffects(); }
+        private void OnApplicationFocus(bool focused)
+        { _focused = focused; if (!focused && !GameplayGate.IsManaged(_clock)) ClearEffects(); }
         private void OnDisable() { Unsubscribe(); ClearEffects(); }
         private void OnDestroy()
         {
@@ -133,12 +157,14 @@ namespace Unomata.Gameplay
             {
                 internal GameObject Object;
                 internal ParticleSystem[] Particles;
+                internal bool[] ResumeParticles;
                 internal Vector3 BaseScale, Center, Size;
                 internal float End, Started;
                 internal bool Active;
             }
             private readonly Slot[] _slots;
             private readonly Transform _root;
+            private bool _paused;
             public int Capacity => _slots.Length;
             public int ActiveCount
             {
@@ -159,9 +185,10 @@ namespace Unomata.Gameplay
                         bounds = renderers[0].bounds;
                         for (int r = 1; r < renderers.Length; r++) bounds.Encapsulate(renderers[r].bounds);
                     }
+                    var particles = obj.GetComponentsInChildren<ParticleSystem>(true);
                     _slots[i] = new Slot
                     {
-                        Object = obj, Particles = obj.GetComponentsInChildren<ParticleSystem>(true),
+                        Object = obj, Particles = particles, ResumeParticles = new bool[particles.Length],
                         BaseScale = obj.transform.localScale, Center = obj.transform.InverseTransformPoint(bounds.center), Size = bounds.size
                     };
                     obj.SetActive(false);
@@ -213,7 +240,26 @@ namespace Unomata.Gameplay
             }
             public void Update()
             {
+                if (_paused) return;
                 foreach (var slot in _slots) if (slot.Active && Time.time >= slot.End) Stop(slot);
+            }
+            public void SetPaused(bool paused)
+            {
+                if (_paused == paused) return;
+                _paused = paused;
+                foreach (var slot in _slots)
+                {
+                    if (!slot.Active) continue;
+                    for (int i = 0; i < slot.Particles.Length; i++)
+                    {
+                        var particle = slot.Particles[i];
+                        if (particle == null) continue;
+                        if (paused)
+                        { slot.ResumeParticles[i] = particle.isPlaying; if (particle.isPlaying) particle.Pause(false); }
+                        else
+                        { if (slot.ResumeParticles[i] && particle.isPaused) particle.Play(false); slot.ResumeParticles[i] = false; }
+                    }
+                }
             }
             private void Stop(Slot slot)
             {
@@ -223,8 +269,9 @@ namespace Unomata.Gameplay
                 slot.Object.SetActive(false);
                 slot.Object.transform.SetParent(_root, false);
                 slot.Active = false;
+                Array.Clear(slot.ResumeParticles, 0, slot.ResumeParticles.Length);
             }
-            public void Clear() { foreach (var slot in _slots) if (slot.Active) Stop(slot); }
+            public void Clear() { foreach (var slot in _slots) if (slot.Active) Stop(slot); _paused = false; }
         }
     }
 }

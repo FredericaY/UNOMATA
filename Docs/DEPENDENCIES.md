@@ -4,13 +4,14 @@
 
 ---
 
-## 开发环境（2026-09-17 按工程文件核对）
+## 开发环境（工程基线；Core 接入更新至 2026-09-20）
 
 | 项目 | 基线 / 来源 |
 |---|---|
 | Unity Editor | **2022.3.62f3**，revision 96770f904ca7；见 ProjectSettings/ProjectVersion.txt |
 | Universal RP | **14.0.12** |
-| .NET（CardChainCore） | **.NET 8 SDK**；Directory.Build.props 的 TargetFramework=net8.0 |
+| .NET（CardChainCore） | **.NET 8 SDK**；Core 同源 net8.0/netstandard2.1，tests/console 为 net8.0 |
+| Core 发布工具 | **PowerShell 7.2+**；本轮使用已有 7.6.5，工具不自动安装/升级 |
 | QFramework | 历史导入记录为 1.0.187-Unity2018Compatible，源码资产位于 Assets/QFramework/；不在 manifest 依赖中 |
 | IDE | 按个人环境选择，不作为运行时依赖 |
 
@@ -62,7 +63,7 @@ manifest 配置了名为 Unity China 的 scoped registry：`https://packages.uni
 | `VFX/` | 特效 / 粒子 | SciFiEffects |
 | `Audio/` | 音效 / BGM | SciFiWeaponsBulletHell |
 | `AI/` | AI 框架 / 资产 | BehaviorDesigner |
-| `UI/` | HUD / 副线 UI / 主菜单等表现层资产 | （Phase 3 前选型，待补） |
+| `UI/` | HUD / 副线 UI / 主菜单等表现层资产 | 已有TextMeshPro资源；骇入首版用项目UGUI/TMP |
 
 **例外路径**（不属于 ThirdParty 二层结构覆盖范围）：
 
@@ -81,14 +82,14 @@ manifest 配置了名为 Unity China 的 scoped registry：`https://packages.uni
 | CombatGirls - RifleCharacterPack | 玩家角色模型+动画 | `Assets/ThirdParty/Characters/Player/CombatGirls/` | ✅ 已验证-方案B |
 | FemaleRunnerAnimset | RifleGirl 跳跃/Land/RunJump 动画补充包（CombatGirls 主包缺失跳跃链路） | `Assets/ThirdParty/Characters/Player/FemaleRunnerAnimset/` | ✅ 已迁移-`phase0-femalerunner-animset-validate` |
 | Starter Assets - Third Person Controller | TPS控制器基础 | `Assets/ThirdParty/Locomotion/StarterAssets/` | ✅ 已验证-方案B |
-| MagicaCloth2 | CombatGirls 布料物理依赖 | `Assets/ThirdParty/Cloth/MagicaCloth2/` | ✅ 已导入 |
+| MagicaCloth2 **2.18.1** | CombatGirls 布料物理依赖；版本取AboutMenu常量 | `Assets/ThirdParty/Cloth/MagicaCloth2/` | 已导入；项目Editor热重载包装见下文 |
 | MechPack | 敌人角色模型 + 动画（mech_defender / mech_walker / robot_dog） | `Assets/ThirdParty/Characters/Enemy/MechPack/` | ✅ 已迁移-URP 转换 3 mat |
 | SciFiArena (Sci fi 2in1) | 竞技场场景（含 Arena 1 / Arena 2 两套） | `Assets/ThirdParty/Environment/SciFiArena/` | ✅ 已迁移-材质 URP 兼容 |
 | SciFiEffects (FORGE3D) | 科幻 VFX 特效（爆炸 / 能量 / Warp / Holographic / Turret 等） | `Assets/ThirdParty/VFX/SciFiEffects/` | ⚠ 已迁移-19 mat Shader 缺失 + FORGE3D 框架依赖（详见下方注） |
 | SciFiWeaponsBulletHell | 科幻武器音效（射击 / 爆炸 / UI） | `Assets/ThirdParty/Audio/SciFiWeaponsBulletHell/` | ✅ 已迁移 |
 | BehaviorDesigner (Opsive) | 敌人 AI Behavior Tree 框架 | `Assets/ThirdParty/AI/BehaviorDesigner/` | ✅ 已迁移-Sandbox demo |
 | TextMesh Pro 资源 | 敌人头顶字体与基础 UI 支持 | `Assets/ThirdParty/UI/TextMeshPro/` | ✅ 已归位并验证；来源 TMP 3.0.7 导入及既有共享资源 |
-| UI 包（待选） | HUD / 副线接龙 UI / 骇入面板 / 主菜单 / 结算等表现层素材 | `Assets/ThirdParty/UI/<PackageName>/` | ⏳ Phase 3 副线 UI 阶段前选型；计划先用 Unity 原生 UGUI / TMP 占位，骇入 UI 尚未实现 |
+| UI包（后续可选） | 后续美术打磨/主菜单素材 | `Assets/ThirdParty/UI/<PackageName>/` | 非当前前置；unity-hacking-loop使用已有UGUI/TMP，未新增采购 |
 
 ### 状态语义
 
@@ -98,27 +99,19 @@ manifest 配置了名为 Unity China 的 scoped registry：`https://packages.uni
 - ⏳ **待迁移-`<change-name>`**：包刚导入 Asset 根目录或临时位置，等待指定 change 完成二层目录归位 + 副作用清理
 - ⏳ **待选型**：尚未挑选具体资产包，规划阶段占位条目
 
-### UI 资产选型待办（Phase 3 前）
+### 当前骇入与暂停UI资源（2026-10-04，已验收归档）
 
-> 副线 UI（接龙小游戏 / 骇入面板）是 Phase 3 的核心交付，需要在 Phase 2 收尾前敲定 UI 资产方案。
+新增`Assets/_Project/Editor/MagicaClothReloadBridge.cs`只适配固定2.18.1的Editor热重载。实例重建使用公开Initialize/BuildAndRun；四个未公开的管理器生命周期/编译入口集中反射并校验版本和签名。Play期间暂时接管编译回调、重载前释放原生数据并移除旧PlayerLoop、重建完成后恢复原引擎值与组件状态，退出归还订阅；编译失败则恢复并停止该次Play。供应商源码未变，升级布料包前须复验包装，不能把此Editor实现计为Player/IL2CPP交付。
 
-**预期素材范围**：
+[unity-hacking-loop](../openspec/changes/archive/2026-10-04-unity-hacking-loop/proposal.md) 使用现有UGUI、TMP 3.0.7和URP 14.0.12，不新增UI包、DOTween或引擎/包升级。
 
-- HUD：HP / 充能 / 弹药 / 准星 / 提示文字
-- 骇入面板：4 张牌容器、计时圈、当前牌指示、连接动画
-- 主菜单 / 暂停 / 结算 / 设置
-- 字体（中文 + 英文）
-
-**候选方向**（决策时再细评）：
-
-1. **DOTween + Unity UGUI + 自绘 sprite** —— 零成本，全手撸；适合美术资源由队友自行整理的小项目
-2. **Asset Store 科幻 UI 包**（如 `Sci-Fi GUI Pack` / `Cyberpunk UI Kit` / `HUD Toolkit` 等） —— 节省美术成本，与现有 SciFi 题材契合
-3. **Modern Procedural UI**（Shader Graph 驱动） —— 自定义灵活但开发量大，与本期 SciFiEffects 风格统一可加分
-
-**敲定时机**：Phase 2 TPS 主线收尾之后、Phase 3 副线 UI 任务起手之前。届时新建 change `phase3-ui-assets-import` 走完整 propose 流程。
-
-**当前状态**：用 Unity 原生 UGUI + TMP 占位（如果 Phase 2 期间需要 HUD 雏形）。
-
+- 项目制作当前牌、横向3–5选项、独立键帽、时间/奖励池及最小目标/结果反馈；项目独立材质实现牌面前景可读，不改敌人头顶共享材质。
+- 暂停背景采用项目URP模糊/合成资源与简单提示，接入实际使用的项目Renderer和质量档。
+- 字体优先复用已有可用字形，特殊牌/方向用项目图形；缺字须修复并验证，新增字体若需要须登记来源/授权。
+- 已生成项目`Prefabs/UI/HackingPanel`、`PauseOverlay`，`Settings/Hacking/`骇入、面板、暂停、连线及4/5选项验证配置及`Materials/UI/`、`Shaders/UI/`资源；Performant/Balanced/HighFidelity三份Renderer均接入PauseBlurRendererFeature。精确尺寸、配色、死区/阻尼、模糊及追加连线已完成运行与用户验收。
+- HologramText Shader为已安装TMP 3.0.7 Mobile Distance Field的项目副本，改名并调整前景深度行为，引用已有TMP include；供应商源未修改，沿用该包许可。字体复用现有LiberationSans SDF及其材质纹理，未增加字体或更改授权。面板/模糊Shader和UGUI布局为本项目代码。
+- 完整主菜单/设置、正式美术包采购与本地化扩展留后续；单独phase3-ui-assets-import不再作为当前前置。
+- 2026-10-04追加目标连线：HackingPanel Prefab增加两份项目LineRenderer，复用HologramPanel.mat；TargetLink.asset集中配置青色、1.8px线宽和6px端点，无新采购或供应商改动。
 
 ### SciFiEffects（FORGE3D）特别说明
 
@@ -146,9 +139,9 @@ manifest 配置了名为 Unity China 的 scoped registry：`https://packages.uni
 
 ## CardChainCore（独立.NET项目）
 
-Core 采用独立 .NET 8 类库、xUnit 测试和 Console 三项目，运行源码唯一位于 `CardChainCore/src/Unomata.Core/`。完整会话已实现；本轮没有新增运行时 NuGet 包或改变三个项目的目标框架。
+Core 保留类库、xUnit 测试和 Console 三项目，运行源码唯一位于 `CardChainCore/src/Unomata.Core/`。2026-09-20 类库调整为同源 net8.0/netstandard2.1，tests/console 保留 net8.0；无新增运行时 NuGet 包，公开契约保持。
 
-后续 Unity 接入采用同源生成 DLL 的方向，替代旧的人工复制源码方案；tests/console 不迁入。实际编译预检已发现 C# 9 文件作用域 namespace 和 netstandard2.1 泛型 Enum.GetValues 的限制，当前库尚未能在 Unity 使用。详见 [CORE_COMPATIBILITY.md](CORE_COMPATIBILITY.md)。
+Unity 已通过同源生成 DLL 技术接入，发布资产位于 Assets/_Project/Plugins/Unomata.Core；17,408 字节库与来源清单/meta 使用普通 Git 跟踪，bin/obj/PDB/测试与 Console 不迁入。仅替换了不兼容的 Enum.GetValues API；源码仍用 SDK 编译，未改写为 Unity C#9。Editor 导入、公开会话与生命周期已通过，见 [CORE_COMPATIBILITY.md](CORE_COMPATIBILITY.md)；正式玩法桥接现已由 unity-hacking-loop 验收，Player/IL2CPP 尚未验证。
 
 ### 运行时依赖
 

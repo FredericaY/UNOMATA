@@ -43,6 +43,8 @@ namespace Unomata.Gameplay
         public float RecoilOffset => _recoilOffset;
         private PlayerInputModel _input;
         private AimModel _aimModel;
+        private GameplayClockModel _gameClock;
+        private GamePauseModel _pause;
         private Guid _context;
         private PlayableGraph _graph;
         private Transform _rightUpperArm,_leftUpperArm,_rightElbow,_leftElbow;
@@ -74,6 +76,7 @@ namespace Unomata.Gameplay
         public Transform RightHand => _rightHand;
         public Transform LeftHand => _leftHand;
         public PlayerMotor Motor => _motor;
+        public Camera RenderCamera => _renderCamera;
         public bool IsInitialized => _initialized;
         public AimSnapshot Snapshot => ContextAlive
             ? _architecture.SendQuery(new AimSnapshotQuery(_context,Time.frameCount))
@@ -174,6 +177,13 @@ namespace Unomata.Gameplay
         {
             if (_initialized && (!ContextAlive || ConfigurationError()!=null)) Release();
             if (!TryInitialize() || !ContextAlive || _lastEvaluationFrame==Time.frameCount) return;
+            _gameClock = _architecture.GetModel<GameplayClockModel>();
+            _pause = _architecture.GetModel<GamePauseModel>();
+            if (GameplayGate.IsBlocked(_gameClock, _pause, Time.frameCount))
+            {
+                _architecture.SendCommand(new InvalidateAimCommand(_context,Time.frameCount));
+                return;
+            }
             if (!_motor.isActiveAndEnabled || _motor.MovementFrame!=Time.frameCount)
             {
                 _architecture.SendCommand(new InvalidateAimCommand(_context,Time.frameCount));

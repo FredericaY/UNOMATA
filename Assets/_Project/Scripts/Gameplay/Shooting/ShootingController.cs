@@ -10,6 +10,8 @@ namespace Unomata.Gameplay
         [SerializeField] private RifleProfile _profile;
         private IArchitecture _architecture;
         private ShootingModel _model;
+        private GameplayClockModel _clock;
+        private GamePauseModel _pause;
         private Guid _context;
         private bool _focused, _reported;
         IArchitecture IBelongToArchitecture.GetArchitecture() => GameApp.Interface;
@@ -23,6 +25,8 @@ namespace Unomata.Gameplay
 
         private void LateUpdate()
         {
+            if (ContextAlive && GameplayGate.IsBlocked(_clock, _pause, Time.frameCount)) return;
+            if (!_focused && GameplayGate.IsManaged(_clock)) return;
             if (!_focused) { Stop(); return; }
             if (_pose == null || _profile == null)
             {
@@ -42,6 +46,8 @@ namespace Unomata.Gameplay
                 }
                 _architecture = GameApp.Interface;
                 _model = _architecture.GetModel<ShootingModel>();
+                _clock = _architecture.GetModel<GameplayClockModel>();
+                _pause = _architecture.GetModel<GamePauseModel>();
                 var colliders = GetComponentsInChildren<Collider>(true);
                 var ids = new int[colliders.Length];
                 for (int i = 0; i < ids.Length; i++) ids[i] = colliders[i].GetInstanceID();
@@ -49,14 +55,17 @@ namespace Unomata.Gameplay
                 _architecture.SendCommand(new BeginShootingCommand(_context, snapshot.SceneGeneration, _profile.Settings, ids));
                 if (_model.Context != _context) { _context = Guid.Empty; return; }
             }
-            _architecture.SendCommand(new TickShootingCommand(_context, Time.frameCount, Time.deltaTime));
+            if (!GameplayGate.IsBlocked(_clock, _pause, Time.frameCount))
+                _architecture.SendCommand(new TickShootingCommand(_context, Time.frameCount,
+                    GameplayGate.IsManaged(_clock) ? _clock.Delta : Time.deltaTime));
         }
         private void Stop()
         {
             if (ContextAlive && _context != Guid.Empty) _architecture.SendCommand(new EndShootingCommand(_context));
             _context = Guid.Empty;
         }
-        private void OnApplicationFocus(bool focused) { _focused = focused; if (!focused) Stop(); }
+        private void OnApplicationFocus(bool focused)
+        { _focused = focused; if (!focused && !GameplayGate.IsManaged(_clock)) Stop(); }
         private void OnDisable() { Stop(); }
         private void OnDestroy() { Stop(); }
     }

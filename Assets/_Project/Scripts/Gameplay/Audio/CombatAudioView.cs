@@ -11,6 +11,8 @@ namespace Unomata.Gameplay
         private IArchitecture _architecture;
         private AudioModel _model;
         private ShootingModel _shooting;
+        private GameplayClockModel _clock;
+        private GamePauseModel _pause;
         private IUnRegister _subscription;
         private AudioSource[] _voices;
         private GameObject _voiceRoot;
@@ -43,6 +45,8 @@ namespace Unomata.Gameplay
             _architecture = GameApp.Interface;
             _model = _architecture.GetModel<AudioModel>();
             _shooting = _architecture.GetModel<ShootingModel>();
+            _clock = _architecture.GetModel<GameplayClockModel>();
+            _pause = _architecture.GetModel<GamePauseModel>();
             _architecture.SendCommand(new ConfigureCombatAudioCommand(settings));
             if (_voices == null || _voices.Length != settings.VoiceCount) CreateVoices(settings);
             _subscription = _architecture.RegisterEvent<SoundPlayedEvent>(OnSound);
@@ -68,6 +72,7 @@ namespace Unomata.Gameplay
         private void Update()
         {
             if (!ContextAlive) { StopAll(); Bind(); return; }
+            if (GameplayGate.IsBlocked(_clock, _pause, Time.frameCount)) return;
             if (_pose == null || !_pose.isActiveAndEnabled || !_pose.IsInitialized || _aimContext != _pose.ContextId)
             { StopAll(); _aimContext = _pose != null ? _pose.ContextId : Guid.Empty; }
             if (_voices == null || _model.Combat == null) return;
@@ -76,6 +81,7 @@ namespace Unomata.Gameplay
         }
         private void OnSound(SoundPlayedEvent sound)
         {
+            if (AudioListener.pause || GameplayGate.IsBlocked(_clock, _pause, Time.frameCount)) return;
             if (!_focused || !isActiveAndEnabled || !ContextAlive || _pose == null || !_pose.IsInitialized ||
                 !_pose.isActiveAndEnabled || !_shooting.IsActive || _shooting.AimContext != _pose.ContextId ||
                 _voices == null || !CombatNumbers.IsFinite(sound.Position)) return;
@@ -109,7 +115,8 @@ namespace Unomata.Gameplay
             if (_voiceRoot != null) Destroy(_voiceRoot);
             _voiceRoot = null;
         }
-        private void OnApplicationFocus(bool focused) { _focused = focused; if (!focused) StopAll(); }
+        private void OnApplicationFocus(bool focused)
+        { _focused = focused; if (!focused && !GameplayGate.IsManaged(_clock)) StopAll(); }
         private void OnDisable() { _subscription?.UnRegister(); _subscription = null; StopAll(); }
         private void OnDestroy() { _subscription?.UnRegister(); _subscription = null; DestroyVoices(); }
     }

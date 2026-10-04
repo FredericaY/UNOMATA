@@ -9,6 +9,10 @@ namespace Unomata.Gameplay
         {
             internal EnemySnapshot State;
             internal int[] ColliderIds;
+            internal Guid HackContext;
+            internal long HackRevision;
+            internal double HackExpiresAt;
+            internal bool HasTimedHack;
             internal readonly Dictionary<Guid, long> ConsumedShots = new Dictionary<Guid, long>();
         }
         internal readonly HashSet<Guid> ActiveShotContexts = new HashSet<Guid>();

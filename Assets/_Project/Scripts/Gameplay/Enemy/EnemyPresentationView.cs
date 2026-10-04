@@ -12,6 +12,8 @@ namespace Unomata.Gameplay
         [SerializeField] private Animator _animator;
         [SerializeField] private Renderer[] _renderers;
         private EnemyViewBinding _binding;
+        private GameplayClockModel _clock;
+        private GamePauseModel _pause;
         private bool _valid, _reported;
         private float _deadline;
         private static readonly int IdleHash = Animator.StringToHash("Base Layer.Idle");
@@ -23,6 +25,8 @@ namespace Unomata.Gameplay
 
         private void OnEnable()
         {
+            _clock = GameApp.Interface.GetModel<GameplayClockModel>();
+            _pause = GameApp.Interface.GetModel<GamePauseModel>();
             _reported = false;
             string error = null;
             _valid = _enemy != null && _profile != null && _profile.TryValidate(out error) &&
@@ -77,6 +81,7 @@ namespace Unomata.Gameplay
         {
             if (_binding != null && !_binding.IsContextAlive)
             { _binding.Dispose(); _binding = null; Hide(); return; }
+            if (GameplayGate.IsBlocked(_clock, _pause, Time.frameCount)) return;
             if (State != EnemyPresentationState.Hit && State != EnemyPresentationState.Death) return;
             int hash = State == EnemyPresentationState.Hit ? HitHash : DeathHash;
             bool finished = _animator != null && _animator.isActiveAndEnabled &&

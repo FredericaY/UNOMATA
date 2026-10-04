@@ -1925,6 +1925,7 @@ GameObject:
   - component: {fileID: 6209060639342072231}
   - component: {fileID: 498570169054316292}
   - component: {fileID: 5813568828232995991}
+  - component: {fileID: 1880474353720422424}
   m_Layer: 8
   m_Name: ShoulderAimPlayer
   m_TagString: Player
@@ -2300,6 +2301,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _profile: {fileID: 11400000, guid: bdeed0f0f9bfdaa45ba3bb9c073d9660, type: 2}
   _pose: {fileID: 3845948932568603478}
+--- !u!114 &1880474353720422424
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1656044021647475745}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0353f9c3cce8ce042aaf75340e8ec480, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _pose: {fileID: 3845948932568603478}
+  _profile: {fileID: 11400000, guid: 8378e018cc175d14fb327c0d3c93ab46, type: 2}
+  _panel: {fileID: 0}
 --- !u!1 &1742785497239857871
 GameObject:
   m_ObjectHideFlags: 0

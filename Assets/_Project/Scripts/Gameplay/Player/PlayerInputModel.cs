@@ -1,5 +1,6 @@
 using UnityEngine;
 using QFramework;
+using System.Collections.Generic;
 
 namespace Unomata.Gameplay
 {
@@ -9,6 +10,8 @@ namespace Unomata.Gameplay
     /// </summary>
     public class PlayerInputModel : AbstractModel
     {
+        internal readonly List<HackInputIntent> HackIntents = new List<HackInputIntent>(8);
+        public long HackInputEpoch { get; internal set; } = 1;
         /// <summary>移动输入（WASD），范围 [-1,1] x [-1,1]</summary>
         public BindableProperty<Vector2> Move { get; } = new BindableProperty<Vector2>(Vector2.zero);
 

@@ -13,12 +13,21 @@ namespace Unomata.Gameplay
         internal InputActionAsset Asset;
         internal InputActionMap Map;
         internal InputAction Move, Look, Jump, Sprint, Aim, Fire;
+        internal InputAction Hack;
+        internal readonly InputAction[] SelectCards = new InputAction[5];
 
         internal bool IsCurrent(PlayerInput player)
         {
             return player != null && player.isActiveAndEnabled && player.inputIsActive &&
                    player.actions == Asset && player.currentActionMap == Map && Map.enabled &&
-                   Move.enabled && Look.enabled && Jump.enabled && Sprint.enabled && Aim.enabled && Fire.enabled;
+                   Move.enabled && Look.enabled && Jump.enabled && Sprint.enabled && Aim.enabled && Fire.enabled &&
+                   Hack.enabled && CardsEnabled();
+        }
+
+        private bool CardsEnabled()
+        {
+            foreach (var action in SelectCards) if (action == null || !action.enabled) return false;
+            return true;
         }
 
         internal static bool TryResolve(PlayerInput player, out PlayerInputBinding binding, out string error)
@@ -44,6 +53,12 @@ namespace Unomata.Gameplay
                     binding.Sprint = Resolve(map, "Sprint", false, true, errors);
                     binding.Aim = Resolve(map, "Aim", false, false, errors);
                     binding.Fire = Resolve(map, "Fire", false, false, errors);
+                    binding.Hack = Resolve(map, "Hack", false, false, errors);
+                    for (int i = 0; i < binding.SelectCards.Length; i++)
+                        binding.SelectCards[i] = Resolve(map, "SelectCard" + (i + 1), false, false, errors);
+                    var controls = asset.FindActionMap("GameplayControl");
+                    if (controls == null) errors.Add("GameplayControl action map");
+                    else Resolve(controls, "Pause", false, false, errors);
                 }
                 if (errors.Count > 0) errors.Insert(0, "asset=" + asset.name + ", map=" + MapName);
             }

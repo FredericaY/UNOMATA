@@ -183,6 +183,8 @@ namespace Unomata.Editor.Validation
             var json = JObject.Parse(source.ToJson());
             var map = (JObject)json["maps"][0];
             if (fault == "map") map["name"] = "MissingPlayer";
+            if (fault == "missing:Pause" || fault == "type:Pause")
+                map = (JObject)json["maps"].First(x => (string)x["name"] == "GameplayControl");
             if (fault != null && fault.StartsWith("missing:"))
             {
                 string name = fault.Substring(8);

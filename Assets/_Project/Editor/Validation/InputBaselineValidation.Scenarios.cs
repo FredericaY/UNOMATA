@@ -12,7 +12,8 @@ namespace Unomata.Editor.Validation
     {
         private static async Task CheckNormalInput()
         {
-            Check("all six runtime actions", _pi.actions.FindActionMap("Player").actions.Count == 6);
+            Check("all twelve Player actions and independent Pause map", _pi.actions.FindActionMap("Player").actions.Count == 12 &&
+                _pi.actions.FindActionMap("GameplayControl").FindAction("Pause").type == InputActionType.Button);
             Check("initial neutral state", Neutral());
             var move = _pi.actions.FindAction("Move");
             Check("exactly one Move performed handler", PerformedHandlers(move) == 1);
@@ -181,7 +182,9 @@ namespace Unomata.Editor.Validation
         {
             string[] faults = { "reference", "asset", "map",
                 "missing:Move", "missing:Look", "missing:Jump", "missing:Sprint", "missing:Aim", "missing:Fire",
-                "type:Move", "type:Look", "type:Jump", "type:Sprint", "type:Aim", "type:Fire" };
+                "type:Move", "type:Look", "type:Jump", "type:Sprint", "type:Aim", "type:Fire",
+                "missing:Hack", "missing:SelectCard1", "missing:SelectCard2", "missing:SelectCard3", "missing:SelectCard4", "missing:SelectCard5", "missing:Pause",
+                "type:Hack", "type:SelectCard1", "type:SelectCard2", "type:SelectCard3", "type:SelectCard4", "type:SelectCard5", "type:Pause" };
             foreach (var fault in faults)
             {
                 await CreateFixture(fault);

@@ -9,6 +9,11 @@ namespace Unomata.Gameplay
     public class SAInputAdapter : MonoBehaviour
     {
         private PlayerInputModel _model;
+        private GamePauseModel _pause;
+        private bool PauseBlocksInput => _pause != null && _pause.Context != System.Guid.Empty &&
+            (_pause.IsPaused || _pause.ResumePending || _pause.TransitionFrame == Time.frameCount);
+        private bool PauseBlocksBinding => _pause != null && _pause.Context != System.Guid.Empty &&
+            (_pause.IsPaused || _pause.ResumePending);
         private QFramework.IArchitecture _architecture;
         private StarterAssetsInputs _sai;
         private PlayerInput _playerInput;
@@ -67,7 +72,7 @@ namespace Unomata.Gameplay
 
         private void MaintainBinding()
         {
-            if (!_started || !isActiveAndEnabled || !_focused) { Suspend(); return; }
+            if (!_started || !isActiveAndEnabled || !_focused || PauseBlocksBinding) { Suspend(); return; }
             if (_look != null)
             {
                 if (SourceIsReady && _architecture != null &&
@@ -93,11 +98,13 @@ namespace Unomata.Gameplay
                 _playerInput.currentActionMap != map || !map.enabled || !look.enabled) return;
             _architecture = GameApp.Interface;
             _model = _architecture.GetModel<PlayerInputModel>();
+            _pause = _architecture.GetModel<GamePauseModel>();
+            if (PauseBlocksBinding) { ClearBuffer(); return; }
             _asset = asset; _map = map; _look = look;
             _jumpWasPressed = _model.Jump.Value; // An already held button is not a new request.
             look.performed += OnLook;
             look.canceled += OnLook;
-            _sai.look = look.ReadValue<Vector2>();
+            _sai.look = PauseBlocksInput ? Vector2.zero : look.ReadValue<Vector2>();
         }
 
         private void OnActionChange(object changed, InputActionChange change)
@@ -114,6 +121,7 @@ namespace Unomata.Gameplay
         private void OnLook(InputAction.CallbackContext ctx)
         {
             if (!_focused || !isActiveAndEnabled || !SourceIsReady) { Suspend(); return; }
+            if (PauseBlocksInput) { _sai.look = Vector2.zero; return; }
             _sai.look = ctx.canceled ? Vector2.zero : ctx.ReadValue<Vector2>();
         }
 

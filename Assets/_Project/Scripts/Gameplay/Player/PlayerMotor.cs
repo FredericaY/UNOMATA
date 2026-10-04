@@ -40,6 +40,8 @@ namespace Unomata.Gameplay
         private StarterAssetsInputs _input;
         private PlayerInput _playerInput;
         private PlayerInputModel _model;
+        private GameplayClockModel _clock;
+        private GamePauseModel _pause;
         private IArchitecture _architecture;
         private float _speed, _rotationVelocity, _verticalVelocity, _jumpTimer, _fallTimer;
         private float _moveYaw, _entryStartYaw, _entryTargetYaw, _entryElapsed;
@@ -78,6 +80,8 @@ namespace Unomata.Gameplay
             }
             _architecture = GameApp.Interface;
             _model = _architecture.GetModel<PlayerInputModel>();
+            _clock = _architecture.GetModel<GameplayClockModel>();
+            _pause = _architecture.GetModel<GamePauseModel>();
             OrbitYaw = _cameraRoot.eulerAngles.y;
             OrbitPitch = Mathf.DeltaAngle(0, _cameraRoot.eulerAngles.x);
             _moveYaw = transform.eulerAngles.y;
@@ -90,8 +94,12 @@ namespace Unomata.Gameplay
         {
             if (!_started || _lastFrame == Time.frameCount) return;
             if (_architecture == null || !ReferenceEquals(_architecture.GetModel<PlayerInputModel>(),_model))
-            { _architecture=GameApp.Interface; _model=_architecture.GetModel<PlayerInputModel>(); }
+            {
+                _architecture=GameApp.Interface; _model=_architecture.GetModel<PlayerInputModel>();
+                _clock=_architecture.GetModel<GameplayClockModel>(); _pause=_architecture.GetModel<GamePauseModel>();
+            }
             _lastFrame = Time.frameCount;
+            if (GameplayGate.IsBlocked(_clock, _pause, Time.frameCount)) return;
             float dt = Time.deltaTime;
             if (dt <= 0) return;
             UpdateOrbit(dt);

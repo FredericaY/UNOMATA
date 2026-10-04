@@ -12,6 +12,8 @@ namespace Unomata.Gameplay
         private readonly Action<EnemySnapshot> _rebound, _changed;
         private readonly Action<EnemyDamageResult> _damaged, _died;
         private readonly IUnRegister[] _subscriptions;
+        private EnemyHackEffectQuery _effectQuery;
+        private Guid _effectQueryId;
         public EnemySnapshot State { get; private set; }
         public bool IsContextAlive => _model != null &&
             ReferenceEquals(_architecture.GetModel<EnemyModel>(), _model);
@@ -30,7 +32,8 @@ namespace Unomata.Gameplay
                 _architecture.RegisterEvent<EnemyUnregisteredEvent>(Unregistered),
                 _architecture.RegisterEvent<EnemyDamagedEvent>(Damaged),
                 _architecture.RegisterEvent<EnemyDiedEvent>(Died),
-                _architecture.RegisterEvent<EnemyHackFactorChangedEvent>(FactorChanged)
+                _architecture.RegisterEvent<EnemyHackFactorChangedEvent>(FactorChanged),
+                _architecture.RegisterEvent<EnemyHackEffectChangedEvent>(EffectChanged)
             };
             State = Read();
             _rebound(State);
@@ -67,6 +70,18 @@ namespace Unomata.Gameplay
         {
             if (!Matches(fact.EnemyId)) return;
             State = Read(); _changed?.Invoke(State);
+        }
+        private void EffectChanged(EnemyHackEffectChangedEvent fact)
+        {
+            if (!Matches(fact.Effect.EnemyId)) return;
+            State = Read(); _changed?.Invoke(State);
+        }
+        public EnemyHackEffectSnapshot ReadEffect()
+        {
+            if (!IsContextAlive || !State.Exists) return default;
+            if (_effectQuery == null || _effectQueryId != State.Id)
+            { _effectQueryId = State.Id; _effectQuery = new EnemyHackEffectQuery(State.Id); }
+            return _architecture.SendQuery(_effectQuery);
         }
         public void Dispose()
         {

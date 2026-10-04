@@ -1,5 +1,7 @@
 # UNOMATA — 重启回顾
 
+> 当前进展（2026-10-04）：unity-hacking-loop原功能及追加活动目标连线均获用户最终验收；47/47项完成，十份正式规格同步并归档。下一步为最小敌人战斗与波次。见[实施记录](HACKING_LOOP.md)。下方按日期保存的盘点和历史结论不改写。
+
 > 核对日期：2026-09-17（本地时间）。基线：`main`，本地 HEAD `b501cde`（2026-06-01）。本次未查询远端最新状态。
 > 范围：首次回顾为仓库阅读与整理。随后用户授权环境恢复，.NET/MCP 已恢复，Core 139 项测试通过；首次 Unity 运行暴露输入资产缺陷，最新状态见 [ENVIRONMENT_RECOVERY.md](ENVIRONMENT_RECOVERY.md)。下文保留首次盘点的历史观察。
 
@@ -92,3 +94,7 @@
 complete-cardchain-session 已实现 A4–A7：HackSession、动态奖励池/冻结 H、溢出、三种唯一结束与只读结果，以及五种真实 Console 演示。原发牌器同轮值重复及共享可变牌泄漏已用失败反例复现并修复。最终318项测试、三项目零警告构建和 Console 检查通过；当前入口与证据见 [TODO](TODO.md)。
 
 Core 尚未接入 Unity。实际编译预检确认 C#9 源码语法和 netstandard2.1 泛型 Enum.GetValues 的障碍，诊断及后续单一源码 DLL 方案见 [CORE_COMPATIBILITY.md](CORE_COMPATIBILITY.md)。本节更新当前事实，不改写上方首次盘点、环境恢复或 Unity 历史验收。
+
+## 2026-09-20 Core Unity 技术接入补充
+
+integrate-cardchain-core-unity 已完成同源双目标、发布/过期检查、Unity DLL 导入和隔离 Editor 验证。333 项 .NET 测试、16 组发布检查、Edit Mode 127 个断言、独立 Play 周期与重载后的会话回放均通过，SampleScene 射击 28 项和输入/跳跃/布料 17 项复验通过；证据及已解决问题见 [Core 接入记录](CORE_COMPATIBILITY.md)。上方历史盘点与预检失败保留。正式 HackSystem/Linking、数字键骇入 UI、目标效果/资源系统与独立 Player/IL2CPP 仍未交付，下一步见 [TODO](TODO.md)。

@@ -72,7 +72,9 @@ namespace Unomata.Editor.Validation
                 Check(_motor.PlanarSpeed>5.2f&&_input.Sprint.Value,"held Shift resumes sprint when only W remains");
                 InputSystem.QueueStateEvent(keyboard,new KeyboardState(Key.A,Key.LeftShift));await Frames(2);
                 InputSystem.QueueStateEvent(mouse,new MouseState());await Frames(35);
-                Check(_motor.PlanarSpeed>5.2f,"release aim restores side-direction free sprint");
+                Check(_motor.PlanarSpeed>5.2f,"release aim restores side-direction free sprint; speed="+_motor.PlanarSpeed+
+                    " aim="+_input.IsAiming.Value+" sprint="+_input.Sprint.Value+" buffer="+_buffer.move+" allowed="+_motor.SprintDirectionAllowed+
+                    " position="+_motor.transform.position+" yaw="+_motor.OrbitYaw+" collisions="+_motor.GetComponent<CharacterController>().collisionFlags);
                 InputSystem.QueueStateEvent(keyboard,new KeyboardState());await Frames(45);
                 InputSystem.QueueStateEvent(keyboard,new KeyboardState(Key.Space));await Frames(180);
                 Check(_jumps==1&&_motor.LandingSequence-_landStart==1,"held Jump crosses landing without repeat");

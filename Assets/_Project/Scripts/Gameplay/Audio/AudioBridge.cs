@@ -21,6 +21,8 @@ namespace Unomata.Gameplay
         private AudioClip[] _filtered;
         private IArchitecture _architecture;
         private AudioModel _model;
+        private GameplayClockModel _clock;
+        private GamePauseModel _pause;
         private IUnRegister _footSubscription,_landSubscription;
         private bool _phaseReady,_landingReady,_legacyLand;
         private int _stateHash,_leftCycle,_rightCycle,_lastLandingSequence;
@@ -47,6 +49,8 @@ namespace Unomata.Gameplay
             Unsubscribe();
             _architecture=GameApp.Interface;
             _model=_architecture.GetModel<AudioModel>();
+            _clock=_architecture.GetModel<GameplayClockModel>();
+            _pause=_architecture.GetModel<GamePauseModel>();
             _architecture.SendCommand(new ConfigureAudioAssetsCommand(_footstepClips,_landingClip));
             _footSubscription=_architecture.RegisterEvent<FootstepPlayedEvent>(e=>PlayFootstep());
             _landSubscription=_architecture.RegisterEvent<LandPlayedEvent>(e=>PlayLand());
@@ -55,6 +59,7 @@ namespace Unomata.Gameplay
         private void LateUpdate()
         {
             Bind();
+            if(GameplayGate.IsBlocked(_clock,_pause,Time.frameCount))return;
             if(_pose!=null)
             {
                 if(!_pose.IsInitialized || _pose.PoseFrame!=Time.frameCount)return;
@@ -123,6 +128,7 @@ namespace Unomata.Gameplay
         private static float Phase(Vector2 circle)=>Mathf.Repeat(Mathf.Atan2(circle.y,circle.x)/(Mathf.PI*2),1);
         private void PlayFootstep()
         {
+            if(AudioListener.pause||GameplayGate.IsBlocked(_clock,_pause,Time.frameCount))return;
             if(!isActiveAndEnabled||_footstepSrc==null||_filtered==null||_filtered.Length==0)return;
             var clip=_filtered[Random.Range(0,_filtered.Length)];
             if(clip==null)return;
@@ -131,6 +137,7 @@ namespace Unomata.Gameplay
         }
         private void PlayLand()
         {
+            if(AudioListener.pause||GameplayGate.IsBlocked(_clock,_pause,Time.frameCount))return;
             if(!isActiveAndEnabled||_landSrc==null||_landingClip==null)return;
             _landSrc.PlayOneShot(_landingClip);LandPlayCount++;LastLandFrame=Time.frameCount;
         }

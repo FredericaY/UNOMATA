@@ -1,6 +1,6 @@
 # 开发阶段规划
 
-> 更新：2026-09-19。按可独立验证的交付物划分阶段，不绑定过期日期。移动/越肩瞄准修复与瞄准射击/胶囊受击均已通过自动验证及用户体验验收，正式规格已同步归档。
+> 更新：2026-10-04。Core技术接入与[unity-hacking-loop](../openspec/changes/archive/2026-10-04-unity-hacking-loop/proposal.md)均已验收归档，后者包含空间UI/目标连线、H期限及全局暂停，47/47项完成。下一份为最小敌人战斗与波次；近期路线见TODO，历史验收保持。
 > A/B 沿用历史工作流编号（A=Core，B=Unity），不假定当前仍有原定人员分工。
 
 ## 阶段与现状
@@ -10,8 +10,8 @@
 | Phase 0 环境与资产 | 工程、框架、资产与基础验证入口可用 | 工具环境已恢复；输入修复与场景验证通过，恢复阶段已获用户整体确认 |
 | Phase 1 Core | Console 可完整运行一次骇入，规则/事件/结束路径有测试 | A1–A7 已实现并通过独立自动验收；[complete-cardchain-session](../openspec/changes/archive/2026-09-19-complete-cardchain-session/proposal.md) 三份主规格已同步，28/28任务完成并归档 |
 | Phase 2 Unity TPS | 移动、瞄准、射击、受击、敌人和波次形成闭环 | 移动、瞄准、输入、射击、胶囊受击与音频已验收；敌人资产/动画/UI 已验收，当前人物小阶段完成；AI/波次及完整战斗闭环未完成，下一步另行讨论 |
-| Phase 3 副线 UI | 可显示牌、选项、计时、链数与反馈 | 未实现 |
-| Phase 4 双线联动 | Core 接入 Unity，骇入结果正确作用于目标 | 未实现 |
+| Phase 3 副线 UI | 可显示牌、选项、计时、链数与反馈 | 数字键、横向3–5选项、惯性世界面板/目标连线均已通过运行与用户验收，已归档 |
+| Phase 4 双线联动 | Core 接入 Unity，骇入结果正确作用于目标 | 同源DLL已验收；HackSystem/Linking、目标H期限及暂停已验收；资源系统未实现 |
 | Phase 5 平衡 | 波次、难度与同步率形成可评估体验 | 未开始 |
 | Phase 6 打磨与研究验证 | 回答游戏设计中的双线验证问题 | 未开始 |
 
@@ -31,13 +31,13 @@ A1–A7 已实现；[complete-cardchain-session](../openspec/changes/archive/202
 - A6：TimeUp/WrongCard/Surrender 唯一结束及只读 HackResult；三种原因保留收益，满档标记供 Unity 后续执行免罚。
 - A7：默认 all 及五种 Console 场景，固定 seed/输入可重放、有限步完成、异常非零退出；真实演示 10/12/15 对应 H=1.2、溢出3。
 
-实际 build 零警告、完整318项测试通过，Console 默认/单模式/错误参数及失败分支验证通过；证据与边界见 [TODO](TODO.md)。Core 编译预检已执行，直接 Unity 源码及 netstandard2.1 候选构建均定位到不兼容，见 [报告](CORE_COMPATIBILITY.md)；该调查完成不等于 Unity 已接入。
+实际 build 零警告、完整318项测试通过，Console 默认/单模式/错误参数及失败分支验证通过；证据与边界见 [TODO](TODO.md)。Core 编译预检已执行，直接 Unity 源码及 netstandard2.1 候选构建均定位到不兼容，见 [报告](CORE_COMPATIBILITY.md)；这是当时的兼容调查结论；后续同源DLL技术接入已完成，验收记录见下方Phase 4。
 
 ## Phase 2 — Unity TPS
 
 | 编号 | 内容 | 状态 |
 |---|---|---|
-| B0 | QFramework 骨架 | 历史已归档；Wave/骇入等仍为占位 |
+| B0 | QFramework 骨架 | 历史已归档；Wave/玩家资源仍为占位，骇入已接入 |
 | B1a / B1b.1 | 模型、布料、基础动画 | 历史已归档；遗留起跳时序已修复，通过三档帧率检查并获用户认可 |
 | B1b.2 | 瞄准动画层与双相机 | 历史已归档 |
 | B1b.3 | QFramework 输入桥接与下半身 Strafe | 实现已归档，但 9 项验收未勾选；补验与风险见回顾 |
@@ -46,7 +46,7 @@ A1–A7 已实现；[complete-cardchain-session](../openspec/changes/archive/202
 | B2a / B2b + B3a 受击部分 | 瞄准射击、胶囊伤害结算与素材反馈 | unity-shooting-damage-loop 已通过自动验证与用户最终验收，33/33 完成；5 份正式规格已同步，2026-09-19 归档 |
 | B3a 资产与表现部分 | 敌人模型、骨架、动画和简单 UI | [unity-enemy-presentation](../openspec/changes/archive/2026-09-19-unity-enemy-presentation/proposal.md) 已实现 mech_defender、三态动画及头顶 UI，自动验证及用户验收全部通过，含 TMP 整理 29/29 项完成并归档 |
 | B3b / B3c | 敌人 AI、波次 | 未实现，WaveSystem 仅有空方法 |
-| B4 | 骇入目标检测/触发 | 未实现，StartHackCommand 为占位 |
+| B4 | 骇入目标检测/触发 | 当前相机/25m/存活身份检测、StartHackCommand正式路由已实现并验收归档 |
 
 最小战斗推进时先定义可独立使用的受击契约，再让射击和敌人接入，避免旧清单中 B2a/B3a 互相依赖的表述。HP、减免和死亡规则归 System/Model；Controller 承接碰撞与场景表现。保留 Raycast 射击、Behavior Designer AI 等原设计方向，具体实施通过新 change 明确，不照搬旧伪代码。
 
@@ -56,16 +56,16 @@ A1–A7 已实现；[complete-cardchain-session](../openspec/changes/archive/202
 
 ## Phase 3 — 副线 UI
 
-目标仍为世界空间骇入面板：当前牌、3–5 个选项、倒计时、链数、满档/失败反馈。UI 可以基于明确的模拟数据并行原型，但完整联动以实际 Core 契约验收为前提。HackSession 已实现，但 UI 与 Unity 消费仍需独立接入验收。
+当前牌、3–5横向选项、计时/链数/方向/满档/溢出与结果已接入真实只读投影，数字键新按下直选，独立键帽区分牌面数字；鼠标继续瞄准射击。面板位于准星右侧，已有死区/阻尼和偏移限制，隔离骨骼晃动且环境不遮牌。真实会话、目标H与失焦/Esc暂停已接入；空间感、视听恢复和追加目标连线已获用户最终认可，见[实施记录](HACKING_LOOP.md)。
 
 ## Phase 4 — 双线联动
 
-前置：完整 Core 与最小 TPS 闭环可验收。
+完整双线体验的前置是完整Core与最小TPS战斗闭环；技术接入不等待AI/波次。近期顺序：① [integrate-cardchain-core-unity](../openspec/changes/archive/2026-09-20-integrate-cardchain-core-unity/proposal.md)（20/20完成并归档）；② [unity-hacking-loop](../openspec/changes/archive/2026-10-04-unity-hacking-loop/proposal.md)（47/47完成并验收归档）；③ unity-arena-combat-loop（未创建）。范围以[TODO](TODO.md)为准，不代表所有阶段完成。当前仅验收Unity Editor，发行平台和Player后端仍待后续明确。
 
-- 根据 [Core 预检](CORE_COMPATIBILITY.md) 修复兼容 API，建立同源 Unity 库构建，再执行真实 Unity 导入/调用验证；历史复制源码方案已由单一源码 DLL 方案替代，实际接入尚未执行。
+- 根据 [Core 预检](CORE_COMPATIBILITY.md) 已完成兼容 API 修复、同源双目标构建及当前 Editor 的 DLL 导入/调用验收；历史复制源码方案已由单一源码 DLL 替代，独立 Player/IL2CPP 验证另行推进。
 - HackSystem 管理会话、Tick、订阅与结束；Linking 把 Core 事实转换为 Unity 命令，UI 只表现。
 - 复用射击 change 已实现并验收的敌人消费端换算（见 GAME_DESIGN 3.7.3），由 Linking 在会话结束时设置指定目标的 H。Core 的生成规则已确认：未满档用 `ChainCount / BasePot`，满档后用冻结的 `MaxPot / BasePot`；溢出只给回复充能，禁止直接把 H 当剩余减免率。
-- 接入 SyncRate、弃牌/死局反应窗口、溢出充能。满档后接错、超时、弃牌不扣血、不扣同步率且保留充能；F 在启动防误触窗口后新按下即主动弃牌。未满档惩罚及具体数值保持待定。
+- 第2份接入弃牌/死局窗口及溢出结果显示，采用已确认固定原型配置，全部期限随全局暂停冻结。实际SyncRate、回复库存/回血及未满档惩罚另行规划；满档免罚和收益保留不变，初值及同帧顺序见TODO和change design。
 - 验收正常与失败路径、重复结束、目标消失、场景退出、输入与事件清理。
 
 ## Phase 5–6 — 平衡、打磨与研究

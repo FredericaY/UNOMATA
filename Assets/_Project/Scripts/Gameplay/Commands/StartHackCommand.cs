@@ -1,16 +1,17 @@
+using System;
 using QFramework;
-
 namespace Unomata.Gameplay
 {
-    /// <summary>
-    /// 发起骧入指令。
-    /// TODO (B4): 填充骧入触发逻辑——检测目标、创建 HackSession、启动骧入流程。
-    /// </summary>
+    /// <summary>Records input intent; HackSystem owns arbitration and Core operations.</summary>
     public class StartHackCommand : AbstractCommand
     {
-        protected override void OnExecute()
-        {
-            // TODO (B4): 填充骧入触发逻辑
-        }
+        private readonly Guid _context;
+        private readonly int _frame;
+        private readonly double _timestamp;
+        public StartHackCommand() { }
+        public StartHackCommand(Guid context, int frame, double timestamp)
+        { _context = context; _frame = frame; _timestamp = timestamp; }
+        protected override void OnExecute() =>
+            this.GetSystem<HackSystem>()?.CaptureInput(_context, HackInputKind.Toggle, -1, _frame, _timestamp);
     }
 }

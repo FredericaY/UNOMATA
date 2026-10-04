@@ -11,6 +11,8 @@ namespace Unomata.Gameplay
         private EnemySystem _enemies;
         private AudioSystem _audio;
         private IShotWorldQuery _world;
+        private GameplayClockModel _gameClock;
+        private GamePauseModel _pause;
         private bool _reportedBadDelta;
         protected override void OnInit()
         {
@@ -20,6 +22,8 @@ namespace Unomata.Gameplay
             _enemies = this.GetSystem<EnemySystem>();
             _audio = this.GetSystem<AudioSystem>();
             _world = this.GetUtility<IShotWorldQuery>();
+            _gameClock = this.GetModel<GameplayClockModel>();
+            _pause = this.GetModel<GamePauseModel>();
         }
         public bool Begin(Guid context, Guid aimContext, WeaponSettings settings, int[] ignoredColliders)
         {
@@ -38,6 +42,7 @@ namespace Unomata.Gameplay
 
         public void Tick(Guid context, int frame, float deltaTime)
         {
+            if (GameplayGate.IsBlocked(_gameClock, _pause, frame)) return;
             if (context == Guid.Empty || context != _model.Context || frame <= _model.LastFrame) return;
             _model.LastFrame = frame;
             if (!CombatNumbers.IsNonNegative(deltaTime))

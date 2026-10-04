@@ -9,12 +9,13 @@
 | [DEVELOPMENT_SETUP.md](DEVELOPMENT_SETUP.md) | 环境、工具入口与验证命令 |
 | [ENVIRONMENT_RECOVERY.md](ENVIRONMENT_RECOVERY.md) | SDK/MCP 恢复、139 项测试与首次 Play Mode 的实际缺陷 |
 | [ENEMY_PRESENTATION.md](ENEMY_PRESENTATION.md) | 机甲模型/动画/状态 UI、生命周期与本次运行验收边界 |
+| [HACKING_LOOP.md](HACKING_LOOP.md) | 正式Core宿主、数字键/世界面板、目标连线、H期限、全局暂停与热重载的实施、验收及归档记录 |
 | [SHOOTING_BASELINE.md](SHOOTING_BASELINE.md) | 瞄准射击、胶囊伤害、素材接入与当前验证边界 |
 | [INPUT_BASELINE.md](INPUT_BASELINE.md) | 输入修复实现、150 项自动断言、用户阶段验收与归档记录 |
 | [GAME_DESIGN.md](GAME_DESIGN.md) | 玩法设计和待定决策；不代表全部已实现 |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | 当前模块、状态所有权、数据流与目标边界 |
 | [INTERFACE.md](INTERFACE.md) | Core / Unity 契约，区分实现与规划 |
-| [CORE_COMPATIBILITY.md](CORE_COMPATIBILITY.md) | Core 编译预检的实际不兼容诊断及后续单一源码 DLL 接入方案 |
+| [CORE_COMPATIBILITY.md](CORE_COMPATIBILITY.md) | Core 历史编译预检、已实现的同源 DLL 接入、当次验收与平台边界 |
 | [DEPENDENCIES.md](DEPENDENCIES.md) | 精确版本、安装方式与资产遗留 |
 | [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) | 长期阶段与交付标准 |
 | [AboutTheAnimation.md](AboutTheAnimation.md) | 动画历史诊断与瞄准恢复验收步骤 |

@@ -14,6 +14,8 @@ namespace Unomata.Gameplay
             input.Sprint.Value = false;
             input.Fire.Value = false;
             input.IsAiming.Value = false;
+            input.HackIntents.Clear();
+            input.HackInputEpoch++;
         }
     }
 }

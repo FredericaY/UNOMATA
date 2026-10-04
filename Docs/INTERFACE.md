@@ -4,19 +4,19 @@
 > 两端开发必须严格遵守此约定，禁止绕过此文档直接跨层调用。
 > 接口变更需双方确认后更新本文档，再同步实现。
 
-## 实现状态（2026-09-19）
+## 实现状态（2026-10-04；骇入及追加目标连线已验收归档）
 
 | 状态 | 内容 |
 |---|---|
 | 已实现 | CardData、枚举、HackDifficultyConfig、HackSession、只读 HackResult、8 个正式事件、计时、奖励池、满档与三种结束路径 |
 | 已实现的内部逻辑 | SessionState、CardChainRules、OptionGenerator；均为 internal，生成器保留逻辑权重并按牌值去重，返回数据隔离 |
-| 已验证 | 独立 .NET 8 build/test 与五种真实 Console 会话；Unity 编译预检已执行并定位不兼容，见 [预检报告](CORE_COMPATIBILITY.md) |
-| 尚未接入 | Unity Core、HackSystem、Linking、骇入 UI、F 输入/防误触、实际 HP/SyncRate/回复库存与 H 时长 |
-| 后续扩展 | TargetId / OnComboTriggered 仍只是设计预留，不是当前 HackSession 的成员 |
+| 已验证 | 同源 net8.0/netstandard2.1 构建、333 项 .NET 测试及 Console；生成库已在 Unity Editor 实际导入，Edit/Play 会话与生命周期验证通过，见 [接入报告](CORE_COMPATIBILITY.md) |
+| 已验收归档 | HackSystem/Linking、空间UI/目标连线、F/数字键、H期限及全局暂停；真实证据见[HACKING_LOOP](HACKING_LOOP.md)。玩家HP/SyncRate/回复库存仍为后续 |
+| 后续扩展 | Combo/同时多会话不实现。当前目标身份由Unity宿主管理；TargetId/OnComboTriggered不是HackSession成员 |
 
-运行源码唯一位于 `CardChainCore/src/Unomata.Core/`，没有 CardData.CanFollow。Core 结果已实现：未满档 H=ChainCount/BasePot，满档后 H=冻结 MaxPot/BasePot；溢出不增加 H，三种结束均保留收益。Unity 后续用 IsMaxReached 执行满档免罚，不能以 H>=1 判断是否满档。
+运行源码唯一位于 `CardChainCore/src/Unomata.Core/`；Unity 消费 `Assets/_Project/Plugins/Unomata.Core/Unomata.Core.dll` 的 netstandard2.1 产物，公开成员/事件保持。正式Gameplay已消费该库并通过Editor运行验收，Player/IL2CPP仍未验证。没有 CardData.CanFollow。Core 结果已实现：未满档 H=ChainCount/BasePot，满档后 H=冻结 MaxPot/BasePot；溢出不增加 H，三种结束均保留收益。Unity 后续用 IsMaxReached 执行满档免罚，不能以 H>=1 判断是否满档。
 
-[complete-cardchain-session](../openspec/changes/archive/2026-09-19-complete-cardchain-session/proposal.md) 实现下述 Core 契约。本文第三、四节的 Unity 消费流程仍属规划，不能当作 Unity 已接通的证据；历史“接口冻结”不替代实际 API 与验证。
+[complete-cardchain-session](../openspec/changes/archive/2026-09-19-complete-cardchain-session/proposal.md) 实现下述Core契约。第三、四节的Unity宿主、输入、期限和暂停流程已经实现；SyncRate/库存/惩罚等明确排除项仍是规划。本次骇入范围已获最终用户验收，证据和测量限制见HACKING_LOOP。
 
 ---
 
@@ -93,7 +93,7 @@ Core 仅提供满档状态、溢出事实与结束结果。满档不提前修改
 ---
 
 ### `HackDifficultyConfig`
-难度参数数据类，由 Unity 端根据当前波次生成后传入 `HackSession`。
+难度参数数据类，由Unity端从配置生成后传入 `HackSession`；当前提案使用固定原型配置，未来波次/SyncRate映射另行接入。
 
 ```csharp
 namespace Unomata.Core
@@ -134,7 +134,7 @@ namespace Unomata.Core
         public CardColor? Color;    // Number/Reverse 有颜色；Wild/Empty 为 null
         public int?       Number;   // 仅 Number 类型有值（0~9）；其它类型为 null
 
-        // 开局占位空牌的静态实例，UI 可识别此实例显示空白卡
+        // 开局空牌模板；UI 按 Type == Empty 显示，不能依赖引用相等
         public static readonly CardData Empty;
     }
 
@@ -245,115 +245,70 @@ namespace Unomata.Core
 
 ---
 
-## 三、Unity 端职责（规划，尚未接入）
+## 三、Unity端职责（unity-hacking-loop已验收归档）
 
-Unity 端**不实现任何接龙规则逻辑**，只负责：
+当前范围见[proposal](../openspec/changes/archive/2026-10-04-unity-hacking-loop/proposal.md)与[design](../openspec/changes/archive/2026-10-04-unity-hacking-loop/design.md)。Core公开API和三种EndReason保持；以下Unity职责已由正式Gameplay实现，运行/视觉验收状态另见专项记录。
 
-| 职责 | 说明 |
-|------|------|
-| 生成 `HackDifficultyConfig` | 根据当前波次数计算参数 |
-| 创建 `HackSession` | 骇入命中目标后 `new HackSession(config)` |
-| 调用 `Start()` | 命中确认后启动会话 |
-| 每帧调用 `Tick(deltaTime)` | 驱动计时 |
-| 调用 `SelectOption(index)` | 将玩家UI点击转为索引传入 |
-| 调用 `Surrender()` | 活动会话中 F 通过启动防误触检查后主动弃牌，或死局反应窗口超时；后者不受 F 窗口限制 |
-| 监听所有事件 | 驱动UI表现、扣血、结算伤害减免、充能 |
-| 维护 `SyncRate` 状态 | 战术资源（详见 `GAME_DESIGN.md` 同步率章节），用于计算 `SolvableRate` 传入 config |
-| 死局反应窗口管理 | 收到 `OnNewRound(..., isDeadlock=true)` 后启动倒计时；玩家窗口内 `Surrender()` 给奖励，超时则 Unity 主动 `Surrender()` 不奖励 |
-| 将 `HackResult` 应用到目标敌人 | 仅在会话结束时应用结果 H，覆盖旧值并按配置计时清零；满档事件不提前写入 H |
+| 职责 | 当前change约定 |
+|---|---|
+| 配置 | 固定原型：OptionCount3（覆盖4/5）、TargetChainCount10、TotalTime20、SolvableRate0.95、WildAppearRate0.05；配置副本进入Core |
+| 会话所有权 | HackSystem唯一创建/驱动/订阅/释放，HackModel只读投影，View不持有权威会话 |
+| 目标 | 启动检查右键瞄准、当前相机准星最近实体、25m角色根到命中点距离；绑定EnemyId值，不修改Core |
+| 选牌 | 数字键1…5的新按下映射索引，带会话/已显示轮次/输入epoch；越界和旧输入在Unity侧忽略 |
+| 时间 | 统一游戏时钟，每帧一次；暂停/恢复帧不推进，不补算墙上时间 |
+| 死局 | 缓存OnNewRound的isDeadlock，2s游戏时间后在回调外Surrender；本次无突破奖励 |
+| 结果 | Core调用返回后按会话身份最多消费一次，只向原存活身份应用H；满档不提前应用 |
+| 效果 | EnemySystem管理每目标期限/版本；H默认10s后归零，与面板/当前会话无关 |
+| 暂停 | 独立Pause Model/System合成Manual/FocusLost/ApplicationSuspended；适配桥冻结并恢复引擎/表现 |
+| 表现 | 准星右侧世界空间面板、极小死区/惯性、环境不遮牌；敌人头顶UI另按原遮挡规则 |
+| 活动目标连线 | HackingTargetLinkView只读TargetId并匹配显式场景绑定，连接躯干Collider中心与HackingPanelView.TryGetLinkAnchor返回的面板边缘；不消费候选身份、不写Model，结束/失效隐藏，暂停冻结 |
 
-### 扣血判定（Unity 端基于事件）
+### 输入顺序和窗口
 
-```
-OnChainFailed 触发时：
-  若 session.IsMaxLatched：
-    不扣血、不扣 SyncRate，保留已获得的溢出充能
-  否则：
-    原 Phase 1 固定扣血占位仅适用于此分支，由 Unity 处理
-    最终扣血/扣 SyncRate 方案与数值待 GAME_DESIGN.md 3.7.2 确认
-  不以 chain >= BasePot 或 H>=1 判断免罚；错误牌不增加链数或充能
+- F无会话时尝试启动；启动后0.25s内F忽略且不延迟补发，之后新按下即弃牌。持住不重复。
+- 多数字只取唯一最早的有效位置，最早时间戳并列时不出牌；其他意图不进入新轮。
+- 有效F弃牌优先于数字；窗口内F无效不挡数字。启动F同帧不选首轮，首轮显示后才能接受新按下。
+- 暂停优先于尚未执行的玩法输入；计时到期先于本帧选牌/F，本帧结束后的F不启动新会话。
+- 总时间和死局截止点按最早者处理，相同截止点为TimeUp；新死局不扣生成它之前的帧时间。
+- F/数字/Jump/Fire在暂停后须释放重按，Move/Sprint/Aim/Look只取恢复后的新鲜采样。
 
-OnTimeUp 触发时：
-  → 永远不扣血
+### 目标失效与真正释放
 
-OnSessionEnd 携带的 HackResult.Reason 区分原因：
-  - WrongCard: 接错；扣血与否依上面规则
-  - TimeUp:    超时；不扣血
-  - Surrender: 主动弃牌（玩家按键或死局超时强退）；不扣血、不扣 SyncRate
-  - 任意 Reason + IsMaxReached=true：无骇入中断惩罚，H 使用冻结 MaxPot，已有充能保留
-```
+启动后移开准星、松右键、目标遮挡/越距不取消连接。目标死亡/注销时以宿主TargetLost来源结束，Core仍用Surrender取得结果，但不写H、不惩罚、不转移，保留已有溢出计数。新身份不继承旧局。
 
-满档免罚不影响 TPS 敌人造成的伤害及其同步率变化。惩罚只结算一次，不能在 `OnChainFailed` 与 `OnSessionEnd` 各扣一次；`OnOverflow` 已发放的充能也不能在结果汇总时重复发放。
+真正宿主禁用/销毁/场景退出退订并丢弃会话，不向销毁中的世界补发成功结算。全局暂停保留会话与效果；只隐藏View不改变业务。Core回调不执行写重入，AggregateException不代表已提交的输入可以重试。
 
-### F 键分派与启动防误触（Unity 端）
+### 敌人效果入口（当前实现）
 
-- 无活动会话：新按下 F 尝试骇入目标。
-- 有活动会话、仍在启动防误触窗口：忽略 F，不排队、不延迟补发弃牌。
-- 有活动会话、窗口已结束：新按下 F 调用 `Surrender()`；不创建第二个会话、不切换目标。
-- 持住启动用的 F 跨过窗口不会自动弃牌，需释放后重新按下；同一次按下只分派一次，不在弃牌后立即重开。
-- 窗口暂定 0.2~0.3 秒，具体时长仍待配置；Core 不感知该窗口，Tick 超时及 Unity 死局超时退出照常生效。
+`SetEnemyHackFactorCommand(Guid,float)`保留无时限调试入口；三参数重载`(Guid,float,float)`使用当前运行上下文，四参数`(Guid,float,float,Guid)`显式校验所属上下文（显式空值拒绝）。全部委托EnemySystem。无时限调试覆盖取消旧期限；限时结果原子更新H/版本/到期，同值续期、更低覆盖、零值清除。
 
-### 死局反应窗口（Unity 端）
+`EnemyHackEffectQuery`返回`EnemyHackEffectSnapshot`（身份、Factor、Revision、HasTimedEffect、SecondsRemaining）；`EnemyHackEffectChangedEvent`包含同值续期事实。旧期限只匹配原身份/版本。到期与新结算同帧时先清旧版本、再应用新结果，随后射击。死亡/注销移除期限，Gameplay运行上下文释放时清理托管效果，独立新局无旧回调。
 
-```
-OnNewRound(card, options, isDeadlock):
-  if isDeadlock:
-      deadlockStartTime = Time.time
-      启动 UI 警告（红色边框 / 闪烁）
-  else:
-      deadlockStartTime = -1
+### 资源和惩罚边界
 
-通过上述 F 防误触检查的主动弃牌:
-  if deadlockStartTime > 0 && Time.time - deadlockStartTime <= DEADLOCK_WINDOW_SEC:
-      → SyncRate 奖励（数值由 Unity 端常量决定）
-  session.Surrender()
+本change只展示真实满档/溢出结果，不实现HP/SyncRate惩罚、死局奖励、回复库存或回血。未来资源接入必须以IsMaxReached判断满档免罚，不能用H>=1；OnOverflow累计数和最终结果不能重复发放同一收益。完整资源目标仍见GAME_DESIGN，不能把本次固定配置当作SyncRate实现。
 
-每帧:
-  if deadlockStartTime > 0 && 已超 DEADLOCK_WINDOW_SEC:
-      session.Surrender()    // 不奖励
-      deadlockStartTime = -1
-```
+## 四、典型调用流程（Unity已验收实现）
 
-**反应窗口时长 `DEADLOCK_WINDOW_SEC`、奖励量 `DEADLOCK_BREAKTHROUGH_REWARD` 全部由 Unity 端配置，Core 不可见。**
+```text
+早期帧:
+  先处理Focus/系统挂起/Esc原因
+  暂停或恢复帧 -> 清意图、冻结时间与表现、显示/移除模糊
+  正常帧 -> 游戏时间推进 -> 旧H到期 -> 原会话总时间/死局截止
 
----
+最终相机完成后:
+  更新有效目标候选
+  无活动会话 + 新F -> 当前相机目标校验 -> 创建/订阅/Start
+  活动会话 -> 有效F优先，否则按数字仲裁 -> 公开Core调用
+  Core回调 -> 缓存只读事实；调用返回后 -> 一次性结果桥接
 
-## 四、典型调用流程（Unity 侧为规划）
+射击:
+  使用最终枪口与本帧最终H -> 伤害/死亡
+  原骇入目标死亡 -> TargetLost结束，不写H
 
-```
-[无活动会话时新按下 F]
-    → Unity端 Raycast 检测目标
-    → 命中 → 按 SyncRate 生成 HackDifficultyConfig
-       SolvableRate = 0.5 + 0.45 × syncRate
-       WildAppearRate = 0.05 (常量, 后续可调)
-    → new HackSession(config)
-    → 订阅所有事件
-    → session.Start()
-        → 触发 OnNewRound(CardData.Empty, options[], isDeadlock=false)
-        → CurrentCard 初始为 Empty，CurrentDirection = Ascending
-
-[每帧]
-    → session.Tick(Time.deltaTime)
-    → 检查死局窗口超时 → 必要时 session.Surrender()
-
-[玩家点击选项卡]
-    → session.SelectOption(index)
-
-[活动会话中新按下 F]
-    → 启动防误触窗口内忽略；窗口外继续
-    → 判断是否在死局窗口内 → 决定 SyncRate 奖励
-    → session.Surrender()
-
-[监听事件]
-    → OnNewRound          → 刷新UI显示当前牌 / 选项 / 方向箭头 / 死局警告
-    → OnChainSuccess      → 更新接龙计数UI
-    → OnDirectionChanged  → UI 播放方向切换动画
-    → OnMaxReached        → 播放满档特效，UI 标记免罚；H 已冻结但尚不写入敌人
-    → OnOverflow          → 每新增一次溢出，回复技能充能 +1；不提高 H
-    → OnChainFailed       → 已满档免罚；未满档按待定惩罚方案处理，关闭UI
-    → OnTimeUp            → 关闭UI（不扣血）
-    → OnSessionEnd        → 将 result.DamageReductionFactor 写入目标敌人
-                            （满档后使用冻结 MaxPot 的 H，factor > 1 时附加受击加成）
+表现:
+  读取真实快照 -> 牌面、惯性跟随、目标状态和结果反馈
+  暂停保留原状态；真正销毁/退出另行清理
 ```
 
 ---
@@ -446,11 +401,11 @@ generate_options(state, config):
 
 | 事项 | 状态 |
 |------|------|
-| 骇入效果持续时间（秒） | 待定，暂用常量占位 |
+| 骇入效果持续时间（秒） | 当前原型10秒游戏时间，可配置，最终平衡另定 |
 | 生命回复技能充能缓存上限 | 待定，平衡调整后确认 |
 | 未满档接错牌惩罚机制（扣血/掉同步率/两者） | 待定，参见 `GAME_DESIGN.md` 3.7.2；满档免罚已确认 |
-| 骇入启动防误触窗口时长 | 暂定 0.2~0.3 秒；窗口结束后 F 主动弃牌已确认 |
-| 死局反应窗口时长 / 突破奖励量 | Unity 端常量，待 Phase 5 平衡 |
+| 骇入启动防误触窗口时长 | 当前原型0.25秒游戏时间；窗口后新F主动弃牌 |
+| 死局反应窗口时长 / 突破奖励量 | 当前原型2秒游戏时间；突破奖励本次不实现，后续待平衡 |
 | `WildAppearRate` 默认值 | 暂定 0.05，Phase 5 平衡 |
 | `SyncRate → SolvableRate` 映射公式 | 暂定 `0.5 + 0.45 × syncRate`，Phase 5 平衡 |
 

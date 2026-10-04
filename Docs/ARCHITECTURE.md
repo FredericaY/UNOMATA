@@ -1,15 +1,16 @@
 # 架构与实现边界
 
-> 更新：2026-09-19。下面先描述当前代码，再描述目标。瞄准射击与胶囊受击已接入场景，自动验证与用户视听、真实切窗验收均已通过，正式规格已同步归档，见 [射击基线](SHOOTING_BASELINE.md)。
+> 更新：2026-10-04。正式骇入、目标H期限、世界空间UI/目标连线及全局暂停已接入SampleScene，unity-hacking-loop已通过运行检查与用户最终验收，47/47项完成并归档。所有权与验收边界见[实施记录](HACKING_LOOP.md)。
 
 ## 当前部署
 
 | 部分 | 路径 | 实际内容 |
 |---|---|---|
-| 独立 Core | `CardChainCore/src/Unomata.Core/` | net8.0 纯 C#；类型、规则、生成器、完整 HackSession/只读结果与 Console 演示 |
+| 独立 Core | `CardChainCore/src/Unomata.Core/` | 同源 net8.0/netstandard2.1 纯 C#；完整 HackSession/只读结果；tests/console 为 net8.0 |
 | Unity Gameplay | `Assets/_Project/Scripts/Gameplay/` | GameApp、Player、Commands、Events、Audio、Shooting、Enemy 与 Wave 骨架 |
-| Unity Core / UI / Linking | `Assets/_Project/Scripts/` 对应目录 | 骇入相关目录尚无实现；独立 Core 尚未接入 Unity；射击准星和敌人头顶状态 UI 由 Gameplay 表现提供 |
-| 原型场景 | `Assets/_Project/Scenes/SampleScene.unity` | 当前角色、机甲射击与状态 UI 场景；射击与机甲表现均已验收归档 |
+| Unity Core 库 | `Assets/_Project/Plugins/Unomata.Core/` | 同源生成 DLL/来源清单已实际导入并通过 Editor 验收；无源码副本 |
+| Unity 骇入 UI / Linking | `Assets/_Project/Scripts/Gameplay/Hacking/`、`Pause/` | HackSystem唯一Core宿主、只读投影、世界面板、独立暂停时钟与引擎适配；已验收归档 |
+| 原型场景 | `Assets/_Project/Scenes/SampleScene.unity` | 当前角色、机甲射击、骇入面板/连线与全局暂停原型；范围内均已验收归档 |
 | 隔离资产验证 | `Assets/_Project/Scenes/Sandbox/` | Audio、BT、MechPack、SciFiArena、SciFiEffects、Shooting |
 
 环境版本见 [DEPENDENCIES.md](DEPENDENCIES.md)；项目没有来自 VG2 的 GameArchitecture 或 ShutdownIfInitialized API，不可直接复制其业务生命周期约定。
@@ -20,11 +21,11 @@
 
 | 层 | 已注册 / 已存在 | 实现边界 |
 |---|---|---|
-| Model | PlayerModel、PlayerInputModel、WaveModel、AudioModel、AimModel、EnemyModel、ShootingModel | 玩家/输入/波次占位/音频/瞄准、目标 HP/R/H/身份、射击冷却与序号 |
-| Utility | IAimWorldQuery / UnityAimWorldQuery、IShotWorldQuery / UnityShotWorldQuery | 相机/枪口目标查询与实际射击命中、内部起点检查；自身/Trigger 过滤及密集查询兜底 |
-| System | PlayerSystem、WaveSystem、AudioSystem、IAimSystem / AimSystem、EnemySystem、ShootingSystem | 输入镜像、波次骨架、音频事件、瞄准、受击/死亡、门控与射速；Enemy/Audio 先于 Shooting 注册 |
+| Model | PlayerModel、PlayerInputModel、WaveModel、AudioModel、AimModel、EnemyModel、ShootingModel、GamePauseModel、GameplayClockModel、HackModel | 值状态、输入epoch、暂停原因、游戏时间、卡牌只读投影、目标H期限/版本；不持有Core会话或场景对象 |
+| Utility | IAimWorldQuery、IShotWorldQuery、IHackTargetWorldQuery、IHackSessionFactory | 三条独立物理查询；CoreHackSessionFactory创建正式公开Core会话，Editor验收可注入公开回放 |
+| System | PlayerSystem、WaveSystem、AudioSystem、IAimSystem、EnemySystem、ShootingSystem、GamePauseSystem、GameplayClockSystem、HackSystem、GameplayRuntimeSystem | Enemy/Audio先于Shooting；Pause/Clock/Enemy先于Hack，GameplayRuntime最后协调期限与会话推进 |
 | Command | SetMove/Jump/Sprint/FireInput、SetAimState、PlayFootstep、PlayLand | 输入与音频入口；ResetPlayerInputCommand 统一清理业务输入 |
-| Command 骨架 | StartHack、SelectCard、Heal、DamagePlayer | OnExecute 仍为空，不算功能完成 |
+| 骇入/暂停 Command | StartHack、SelectCard、Configure/Process/EndHacking、Acknowledge/ClearHackPresentation、Begin/Tick/EndGameplay、SetPauseReason、ToggleManualPause | 一次性意图、正式宿主和暂停入口；Heal、DamagePlayer仍为骨架 |
 | 表现/适配 | PlayerController、SAInputAdapter、PlayerMotor、PlayerAimPresentation、AudioBridge、ShootingController、EnemyController、EnemyPresentationView、EnemyStatusView、ShootingFeedbackView、CombatAudioView | 输入/运动/姿态、射击驱动、碰撞注册、效果及独立战斗声音；表现不持有 HP 或重复伤害 |
 
 当前没有正式的跨场景架构启动/关闭和完整重开流程。新增生命周期功能时须先设计，再同步契约。
@@ -32,6 +33,9 @@
 ## 当前数据流和所有权
 
 ```text
+GameplayControl/Pause + Focus/Pause生命周期 → GameplayRuntimeController (-100)
+  → 暂停原因合成/EnginePauseLease → TickGameplayCommand
+  → 游戏时钟 → H到期 → Core会话计时（均早于本帧玩法输入消费）
 PlayerInput actions → PlayerController (-20) → Command → PlayerInputModel
   Move / Jump / Sprint → SAInputAdapter (-10) → StarterAssetsInputs → PlayerMotor (-5)
   IsAiming → PlayerSystem → PlayerModel 镜像 + AimStateChangedEvent
@@ -43,11 +47,16 @@ PlayerMotor 位移/身体朝向 → PlayerAimPresentation.LateUpdate (500)
   → 采样当帧手/肩 → PrepareAimFrameCommand → AimSystem → AimPoseQuery
   → 独立武器/握把目标 → 同图零时间求值双臂约束
   → CompleteAimFrameCommand（实际枪口、手部可达性）→ AimModel 最终快照
+  → HackingController (550) → ProcessHackingFrameCommand → HackSystem
+      → 独立相机目标查询 / 一次性F与数字意图 → Core.HackSession
+      → 公开Core调用返回 → HackResultLinker → SetEnemyHackFactorCommand
   → ShootingController (600) → TickShootingCommand → ShootingSystem
       → IShotWorldQuery → EnemySystem（HP/减免/增伤/死亡）
       → ShotFiredEvent / EnemyDamagedEvent / EnemyDiedEvent → VFX / 简单提示
       → AudioSystem.Play → SoundPlayedEvent → CombatAudioView（24 声部）
+  → HackingPanelView (650) → 读取投影 / 有限惯性 / 确认显示轮次
   → AudioBridge (750) → Command / AudioSystem / Event → 原两个 AudioSource
+  → PauseBackgroundView (900) / URP Feature → 一次捕获、等尺寸双轴模糊、Overlay
   → MagicaCloth AfterLateUpdate
 ```
 
@@ -77,7 +86,13 @@ HackSession 是单次、单线程、外部 Tick 驱动的权威会话，保存�
 
 OptionGenerator 按牌值无放回并保留两份 Reverse 的抽样权重，容量守卫按不同值计数；生成结果不再引用可变共享牌池。没有 CardData.CanFollow，也没有 Combo 或 TargetId 的占位实现。
 
-完整 Core 与五种 Console 演示已经通过自动验证；Unity 的实际库存/回血/惩罚、目标绑定、F/UI 和 H 时长仍未接入。当前接口见 [INTERFACE.md](INTERFACE.md)，验收结果见 [TODO](TODO.md)，已执行的编译预检及后续单一源码 DLL 方案见 [CORE_COMPATIBILITY.md](CORE_COMPATIBILITY.md)。
+完整Core与Console已通过自动验证；Unity目标绑定、F/数字UI和H期限已实现并验收。实际库存/回血/惩罚未实现。当前接口见[INTERFACE.md](INTERFACE.md)，证据见[HACKING_LOOP.md](HACKING_LOOP.md)，同源DLL历史验收见[CORE_COMPATIBILITY.md](CORE_COMPATIBILITY.md)。
+
+## Core 的 Unity 技术接入（2026-09-20）
+
+Tools/Build-CoreForUnity.ps1 以唯一运行源码构建 netstandard2.1 并暂存，CoreUnityImport 经只读校验、AssetDatabase/PluginImporter 导入且保留 GUID。生成库只依赖 netstandard；tests/console 仍使用 net8.0。导入后核对已加载 MVID 与来源清单，避免磁盘新库与内存旧库混淆。
+
+CoreUnityValidation 与每次 CoreUnityValidationRun 位于 Editor 隔离范围，显式调用公开 API；会话、输入记录、事件及更新订阅均由一次验证拥有，退出/取消/重载时释放并恢复后台运行设置。它们不调用 GameApp、不注册正式骇入系统、不持有玩家或敌人状态，不在 SampleScene 自动运行。8 个共享会话场景、异常/快照检查和生命周期证据见 CORE_COMPATIBILITY。
 
 ## 目标结构（尚未全部实施）
 
@@ -91,15 +106,27 @@ Core.HackSession 原生事件 → Linking → Unity 业务命令与表现事件
 ```
 
 - HackSystem 拥有会话创建、Tick、订阅、结束与释放；Controller 不再独立持有第二套权威会话。
-- Core 拥有卡牌规则、发牌、计时、奖励池与结果，禁止 Unity 依赖。会话设计已确认：ChainCount 包含溢出，H 在未满档时按 ChainCount、满档后按冻结 MaxPot 除以 BasePot；额外接牌只产生回复充能对应的溢出计数，接龙状态与轮次照常更新；独立会话已实现，Unity 消费仍待接入。
+- Core拥有卡牌规则、发牌、计时、奖励池与结果，不依赖Unity。ChainCount包含溢出；未满档H=ChainCount/BasePot，满档后H=冻结MaxPot/BasePot；额外接牌只增加溢出计数。Unity宿主及H消费已接入，实际回复库存另行实现。
 - System/Model 拥有敌人 HP、减免、波次和同步率；场景对象与显示由 Controller / View 管理。
 - Linking 负责不同领域之间的解释和转换，在会话结束时把结果 H 应用到指定目标，不能把“骇入削减系数”直接当作“敌人剩余减免率”。Unity 依据 latch / IsMaxReached 执行满档免罚，管理 HP、SyncRate、回复充能及效果持续时间；不能以 H>=1 代替满档状态。
 - Unity 输入层在启动防误触窗口内忽略 F，窗口后新按下 F 主动弃牌；Core 不感知按键窗口，计时与系统结束入口照常运行。
-- Core 编译预检已定位 C# 9 与泛型 Enum.GetValues 的兼容障碍；Phase 4 基于同源 DLL 方案修复并实际导入验证，不保持两份人工同步源码。
+- Core同源DLL技术接入已通过Editor验收；正式HackSystem/Linking、空间UI和全局暂停已由[unity-hacking-loop](../openspec/changes/archive/2026-10-04-unity-hacking-loop/proposal.md)接入并验收归档，Player/IL2CPP单独验证。
+
+### unity-hacking-loop 当前实现（已验收归档）
+
+- 追加目标连线由`HackingTargetLinkView`在面板更新后消费活动TargetId和场景显式敌人/Collider绑定，以两份共享材质LineRenderer连接实时躯干位置与面板左边缘。它没有目标/会话权威，不发业务命令；面板仅提供只读几何入口，暂停冻结，结束/身份失效隐藏。
+
+- `Editor/MagicaClothReloadBridge`只协调固定第三方布料版本的脚本重载资源，不进入Gameplay程序集或持有卡牌/敌人权威状态。通过运行根正常停用先释放上下文，用Editor SessionState暂存组件启用状态和引擎原值，布料有效后重建新运行；编译失败恢复原值并结束当前Play。反射边界与版本见DEPENDENCIES。
+
+- Pause Model/System合成手动/失焦/系统挂起原因，独立游戏时钟仅在未暂停时推进；Controller负责引擎时间/音频/布料适配和原值恢复，System不持有场景组件。
+- HackSystem拥有唯一Core会话，HackModel仅发布只读投影；输入携带会话/已显示轮次/epoch，Core回调返回后再经Linking应用结果。
+- EnemySystem拥有每目标H期限/版本，效果钟独立于会话和面板；同值续期、更低/零值覆盖、重注册和旧到期隔离。
+- 最终相机后采集准星目标，启动后不持续要求瞄准/视线/距离；目标死亡/注销结束且不写H。面板准星右侧带微小死区/惯性，暂停模糊包含牌面。
+- 受管理场景的失焦路径已改为暂停保留；真正禁用/销毁仍释放。无GameplayRuntime的隔离旧场景维持原输入失焦防护。恢复事件可发生在Update之间，ResumePending由下一真实帧消费；该帧保持引擎冻结到零时间门控完成，防止墙上时间跳变。完整所有权与帧顺序见[设计](../openspec/changes/archive/2026-10-04-unity-hacking-loop/design.md)。
 
 ## 已知架构债与下一步
 
-瞄准/输入与 Build Settings 的恢复历史及 Core 迁入风险见 [PROJECT_REVIEW.md](PROJECT_REVIEW.md)。H 冻结与溢出计数已由 Core 实现，Unity 免罚消费和 F 复用仍待接入；当前实现与目标契约见 [INTERFACE.md](INTERFACE.md)，近期范围见 [TODO.md](TODO.md)。功能变更先补齐设计与可验证场景，不通过修改现状说明来掩盖问题。
+瞄准/输入和Build Settings恢复历史见[PROJECT_REVIEW.md](PROJECT_REVIEW.md)。H冻结、溢出计数与F复用已接入；库存/回血/惩罚、AI/波次和完整重开流程留后续。当前实现与验收边界见[INTERFACE.md](INTERFACE.md)及[TODO.md](TODO.md)。
 
 ## Audio 场景清理补充（2026-09-18）
 
