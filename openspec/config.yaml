@@ -5,7 +5,7 @@ context: |
   Keep OpenSpec structural headings and SHALL/MUST keywords in English.
   Project: UNOMATA, a third-person arena shooter with a UNO-inspired hacking card chain.
   Unity baseline: 2022.3.62f3, URP 14.0.12, QFramework source assets under Assets/QFramework.
-  Core source: CardChainCore/src/Unomata.Core, currently net8.0, no Unity dependencies.
+  Core source: CardChainCore/src/Unomata.Core, builds net8.0/netstandard2.1 with no Unity dependencies; tests/console target net8.0. Unity consumes the same-source DLL under Assets/_Project/Plugins/Unomata.Core.
   Unity gameplay composition root: GameApp.Interface. Preserve QFramework state ownership and dependency direction.
   Read root rules.md, Docs/TODO.md and relevant shared design, architecture, interfaces and dependencies.
   Current implementation and recovery evidence are in Docs/PROJECT_REVIEW.md. Do not duplicate progress logs here.

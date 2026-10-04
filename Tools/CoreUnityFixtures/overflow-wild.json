@@ -1,0 +1,247 @@
+{
+  "SchemaVersion": 1,
+  "Seed": 0,
+  "MaxSteps": 64,
+  "Name": "overflow-wild",
+  "Config": {
+    "OptionCount": 5,
+    "TargetChainCount": 1,
+    "TotalTime": 20,
+    "SolvableRate": 1,
+    "WildAppearRate": 1
+  },
+  "Rolls": [
+    {
+      "Kind": "double",
+      "Min": 0,
+      "Max": 0,
+      "Value": 0.7262432699679598
+    },
+    {
+      "Kind": "double",
+      "Min": 0,
+      "Max": 0,
+      "Value": 0.8173253595909687
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 48,
+      "Value": 36
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 47,
+      "Value": 26
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 46,
+      "Value": 9
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 45,
+      "Value": 25
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 5,
+      "Value": 4
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 4,
+      "Value": 1
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 3,
+      "Value": 2
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 2,
+      "Value": 0
+    },
+    {
+      "Kind": "double",
+      "Min": 0,
+      "Max": 0,
+      "Value": 0.29190628476995334
+    },
+    {
+      "Kind": "double",
+      "Min": 0,
+      "Max": 0,
+      "Value": 0.4673147003479836
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 15,
+      "Value": 9
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 33,
+      "Value": 15
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 32,
+      "Value": 31
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 30,
+      "Value": 0
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 5,
+      "Value": 4
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 4,
+      "Value": 3
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 3,
+      "Value": 2
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 2,
+      "Value": 0
+    },
+    {
+      "Kind": "double",
+      "Min": 0,
+      "Max": 0,
+      "Value": 0.8169079086822029
+    },
+    {
+      "Kind": "double",
+      "Min": 0,
+      "Max": 0,
+      "Value": 0.8480517830923441
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 48,
+      "Value": 47
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 46,
+      "Value": 1
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 45,
+      "Value": 31
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 44,
+      "Value": 23
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 5,
+      "Value": 4
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 4,
+      "Value": 2
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 3,
+      "Value": 1
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 2,
+      "Value": 0
+    }
+  ],
+  "Steps": [
+    {
+      "Kind": "tick",
+      "Card": "",
+      "Index": 0,
+      "Delta": 0.1
+    },
+    {
+      "Kind": "select",
+      "Card": "Number/Green/3",
+      "Index": 0,
+      "Delta": 0
+    },
+    {
+      "Kind": "tick",
+      "Card": "",
+      "Index": 0,
+      "Delta": 0.1
+    },
+    {
+      "Kind": "select",
+      "Card": "Wild/-/-",
+      "Index": 4,
+      "Delta": 0
+    },
+    {
+      "Kind": "surrender",
+      "Card": "",
+      "Index": 0,
+      "Delta": 0
+    }
+  ],
+  "Expected": {
+    "Reason": 2,
+    "ChainCount": 2,
+    "BasePot": 1,
+    "MaxPot": 1,
+    "OverflowCount": 1,
+    "IsMaxReached": true,
+    "SawDeadlock": false,
+    "Factor": 1
+  },
+  "Events": [
+    "round:Empty/-/-:Number/Green/3;Number/Yellow/0;Number/Red/9;Number/Green/2;Wild/-/-:False",
+    "success:1",
+    "max:1",
+    "round:Number/Green/3:Number/Blue/5;Number/Green/7;Reverse/Yellow/-;Number/Red/0;Wild/-/-:False",
+    "success:2",
+    "overflow:1",
+    "round:Wild/-/-:Number/Green/0;Reverse/Yellow/-;Number/Red/1;Number/Green/8;Wild/-/-:False",
+    "end:Surrender"
+  ]
+}

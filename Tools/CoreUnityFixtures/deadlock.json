@@ -1,0 +1,183 @@
+{
+  "SchemaVersion": 1,
+  "Seed": 0,
+  "MaxSteps": 64,
+  "Name": "deadlock",
+  "Config": {
+    "OptionCount": 5,
+    "TargetChainCount": 10,
+    "TotalTime": 20,
+    "SolvableRate": 0,
+    "WildAppearRate": 0
+  },
+  "Rolls": [
+    {
+      "Kind": "double",
+      "Min": 0,
+      "Max": 0,
+      "Value": 0.7262432699679598
+    },
+    {
+      "Kind": "double",
+      "Min": 0,
+      "Max": 0,
+      "Value": 0.8173253595909687
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 48,
+      "Value": 36
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 47,
+      "Value": 26
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 46,
+      "Value": 9
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 45,
+      "Value": 25
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 44,
+      "Value": 39
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 5,
+      "Value": 2
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 4,
+      "Value": 3
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 3,
+      "Value": 0
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 2,
+      "Value": 0
+    },
+    {
+      "Kind": "double",
+      "Min": 0,
+      "Max": 0,
+      "Value": 0.4673147003479836
+    },
+    {
+      "Kind": "double",
+      "Min": 0,
+      "Max": 0,
+      "Value": 0.6326590728166788
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 33,
+      "Value": 15
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 32,
+      "Value": 31
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 30,
+      "Value": 0
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 29,
+      "Value": 25
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 28,
+      "Value": 27
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 5,
+      "Value": 3
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 4,
+      "Value": 1
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 3,
+      "Value": 2
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 2,
+      "Value": 1
+    }
+  ],
+  "Steps": [
+    {
+      "Kind": "tick",
+      "Card": "",
+      "Index": 0,
+      "Delta": 0.1
+    },
+    {
+      "Kind": "select",
+      "Card": "Number/Green/2",
+      "Index": 0,
+      "Delta": 0
+    },
+    {
+      "Kind": "surrender",
+      "Card": "",
+      "Index": 0,
+      "Delta": 0
+    }
+  ],
+  "Expected": {
+    "Reason": 2,
+    "ChainCount": 1,
+    "BasePot": 10,
+    "MaxPot": 10,
+    "OverflowCount": 0,
+    "IsMaxReached": false,
+    "SawDeadlock": true,
+    "Factor": 0.1
+  },
+  "Events": [
+    "round:Empty/-/-:Number/Green/2;Number/Yellow/7;Number/Yellow/0;Number/Green/3;Number/Red/9:False",
+    "success:1",
+    "round:Number/Green/2:Number/Blue/5;Number/Yellow/9;Number/Red/0;Reverse/Yellow/-;Number/Yellow/6:True",
+    "end:Surrender"
+  ]
+}

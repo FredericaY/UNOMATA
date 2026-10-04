@@ -17,9 +17,9 @@ dotnet test CardChainCore/CardChainCore.sln --no-build
 dotnet run --project CardChainCore/console/Unomata.Core.Console
 ```
 
-Console 默认运行 timeup、wrong-card、surrender、deadlock、overflow 五种真实会话；可追加 `-- --scenario overflow` 单独查看满档后的 H 冻结与充能计数。完整 Core 现有318项测试，本次实际全部通过；2026-09-17 的139项是恢复阶段历史结果。
+Console 默认运行 timeup、wrong-card、surrender、deadlock、overflow 五种真实会话；可追加 `-- --scenario overflow` 单独查看满档后的 H 冻结与充能计数。2026-09-20 完整 Core 共333项测试实际通过；318项是会话归档验收，139项是恢复阶段历史结果。
 
-可运行 `powershell -NoProfile -File Tools/Test-CardChainConsole.ps1` 检查各模式、错误参数、脚本失配/步数上限与重放。`Tools/Test-CoreCompatibility.ps1` 只做编译预检，脚本完成不表示编译通过；当前两个目标均有明确不兼容诊断，见 [CORE_COMPATIBILITY.md](CORE_COMPATIBILITY.md)。依赖版本与资产遗留见 [DEPENDENCIES.md](DEPENDENCIES.md)。
+可运行 `powershell -NoProfile -File Tools/Test-CardChainConsole.ps1` 检查各模式、错误参数、脚本失配/步数上限与重放。`Tools/Test-CoreCompatibility.ps1` 只做编译预检，脚本完成不表示编译通过；2026-09-20 同源 netstandard2.1 候选已编译通过，直接 C#9 源码探测仍失败。实际 Unity DLL 导入/运行已另行验收，见 [CORE_COMPATIBILITY.md](CORE_COMPATIBILITY.md)。依赖版本与资产遗留见 [DEPENDENCIES.md](DEPENDENCIES.md)。
 
 可运行仓库检查助手：
 
@@ -29,6 +29,31 @@ powershell -NoProfile -File Tools/Check-Project.ps1 -RunCoreTests -ValidateSpecs
 ```
 
 默认检查环境、关键路径和文档链接；开关分别运行 Core 测试与 OpenSpec 严格校验。缺 SDK 或校验失败会非零退出，明确报出阻塞项，不代替 Unity 验收。
+
+## Core 库构建、导入与验证（2026-09-20）
+
+Core 同源生成 net8.0 和 netstandard2.1；Unity 仅读取项目 Plugins 下的生成库。新发布工具要求 PowerShell 7.2+（本轮使用已安装的 7.6.5），使用 `pwsh` 或本机实际可执行路径，不修改全局 PATH。
+
+```powershell
+pwsh -NoProfile -File Tools/Build-CoreForUnity.ps1
+pwsh -NoProfile -File Tools/Build-CoreForUnity.ps1 -VerifyOnly -ArtifactDirectory .utmp/core-unity/staging
+pwsh -NoProfile -File Tools/Build-CoreForUnity.ps1 -VerifyOnly
+pwsh -NoProfile -File Tools/Test-CoreUnityPublishing.ps1
+```
+
+第一条只在 .utmp/core-unity/staging 生成候选 DLL/清单，不写 Assets；第二条核对候选，第三条只读核对已发布库，第四条在独立 .utmp 副本执行 16 种成功/失败检查。所有失败返回非零；新建源码、修改构建配置或 DLL 损坏都会使过期/一致性校验失败。
+
+通过正确实例的 Unity MCP 调用下列 Editor 静态入口；导入时传入本机 PowerShell 可执行文件的实际路径，不把机器路径写入配置资产：
+
+- `Unomata.EditorValidation.CoreUnityImport.Import(powerShellExecutable)`：在非 Play、导入/编译空闲时校验并导入，返回 import-requested。必须等待编译/重载，再调用 `ValidateLoaded()` 确认加载的 MVID/GUID。
+- `Unomata.EditorValidation.CoreUnityValidation.RunEdit("edit")`：真实公开 API 与契约检查，完成后返回状态并写证据。
+- 进入 Play 后调用 `StartPlay("all", "play")`，用 `Status()` 等到 passed/failed 与 cleanupComplete；`Cancel()` 主动中止。hold 模式仅供取消/退出/重载验证。测试临时启用后台运行并恢复，不自动启动正式骇入。
+
+导入器和验证代码位于 Assets/_Project/Editor/Validation，测试不挂到正式场景。DLL、CoreBuildManifest.json 和 meta 成套保存于 Assets/_Project/Plugins/Unomata.Core；SDK 中的 tests/console 和日志不进入 Unity 运行程序集。公开 API 输入记录在 Tools/CoreUnityFixtures，.NET/Unity 使用相同数据，生产默认 Random 的跨运行时牌序不作保证。
+
+若有意更新 fixture，可在一次显式 .NET 测试进程中将 `UNOMATA_WRITE_CORE_FIXTURES` 设为仓库内 Tools/CoreUnityFixtures 的绝对路径，仅运行 RecordedFixturesMatchVerifiedRecipes 后清除此变量，再正常重建并运行完整测试。常规测试只核对已跟踪 fixture，不写入它们。
+
+当前验收仅覆盖 Unity 2022.3.62f3 Editor；Player/IL2CPP 未执行，具体证据与曾遇问题见 [Core 接入记录](CORE_COMPATIBILITY.md)。
 
 ## Codex 与 OpenSpec
 

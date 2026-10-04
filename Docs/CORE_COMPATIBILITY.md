@@ -1,4 +1,45 @@
-# Core 编译兼容性预检
+# Core 兼容性与 Unity 接入
+
+## 2026-09-20 同源 DLL 接入验收
+
+[integrate-cardchain-core-unity](../openspec/changes/archive/2026-09-20-integrate-cardchain-core-unity/proposal.md) 的技术接入已实现并通过当前 Unity 2022.3.62f3 编辑器验收。运行源码仍唯一位于 `CardChainCore/src/Unomata.Core/`，同一项目生成 net8.0 与 netstandard2.1；tests/console 继续 net8.0。正式 HackSystem/Linking、F/数字键、骇入 UI、目标 H 时长和资源系统仍未接入。
+
+| 验证 | 2026-09-20 当次结果 |
+|---|---|
+| SDK 8.0.425 构建 | 三项目成功，Core 两种目标均生成，零错误/警告 |
+| 完整 .NET 测试 | 333/333 通过，零跳过；包含新增 15 项 fixture/回放/失败边界测试 |
+| Console | 五种模式、默认/all、非法参数及编译后宿主故障/重放共 10 组通过 |
+| 发布工具 | 16 组通过；过期、缺失、损坏、错误框架、重复库、缺 SDK/构建失败不覆盖已发布组合 |
+| 双目标 API | 105 个公开类型/成员条目一致；Unity 库仅引用 netstandard |
+| Unity 导入/重导入 | 真实加载的 MVID 与清单一致，重导入后 GUID 不变，验证代码仅在 Editor 程序集 |
+| Unity Edit Mode | 8 个会话场景与契约检查共 127 个断言通过 |
+| Unity Play Mode | 两个独立周期及实际脚本重载后的重跑，每次 8 场景、106 个断言通过 |
+| 生命周期 | 主动取消、退出 Play、Domain Reload 均解除会话/更新订阅并恢复后台运行设置；重载后没有自动恢复旧会话 |
+| SampleScene 回归 | 射击 28 项、110 发/2 次死亡，实测约 60fps；输入/跳跃/布料 17 项通过 |
+| 最终 Editor | SampleScene、非 Play、isDirty=false；Console 零错误/警告；正式 Scene/Prefab、供应商、Packages/ProjectSettings 无修改 |
+| 当前编译预检 | 同源 netstandard2.1 候选构建退出 0；直接 C#9 源码探测仍退出 1（未采用该路线） |
+| 独立 Player / IL2CPP | 未执行；目标发行平台/后端仍待明确，不由 Any Platform 导入标记推断兼容 |
+
+生成资产：`Assets/_Project/Plugins/Unomata.Core/Unomata.Core.dll` 与同目录 `CoreBuildManifest.json`，17,408 字节 DLL，按普通 Git 与 meta 成套跟踪。无 Core 源码副本、PDB、测试宿主或 bin/obj 进入 Assets。
+
+- DLL SHA256：`97CDEF33CFD9376CBE82B74327839D4FD3F916E548AF62BCA96889980E03DE67`
+- 模块 MVID：`d156f882-b62c-4e1a-a4f1-d223fbfa4d9a`
+- DLL GUID：`b78622341cade314f96b952d925194b9`
+- 源码/构建输入指纹：`D081A7AED6D2EA9197074EE8464B9F56CAE3A5EF681ECB3D3E2BBD6076CF4F80`
+
+发布清单包含仓库相对路径、内容哈希、TFM、SDK/构建配置及程序集信息，不保存机器路径。构建只暂存，Editor 显式导入前调用同一只读校验；加载后再核对模块标识。源码或构建输入变化后必须重新发布，不能把已有 DLL 当作最新源码。
+
+操作入口见 [开发环境](DEVELOPMENT_SETUP.md)。新工具使用现有 PowerShell 7.2+（本轮 7.6.5），未安装/升级引擎、包或 SDK。
+
+### 诊断与证据边界
+
+初次 Play 验证在编辑器未聚焦且 runInBackground=false 时停在 frame=1，已明确取消，不计为通过；验证宿主现临时开启后台运行，所有结束路径恢复原值。新增 Editor 验证代码的编译问题已修复后重新导入并运行。重导入曾重现依赖文档已登记的 3 条 QFramework CS0618 警告，供应商源码未变；最终回归 Console 无错误/警告，不宣称消除了供应商的弃用 API。
+
+本次证据位于忽略目录 `.utmp/core-unity/`：baseline、final-build.log、final.trx、console/、publishing-final/checks.json、api-parity.json、edit-final.json、play-complete-1/2.json、play-after-reload.json、play-cancel/reload/exit.json、scene-shooting.json、scene-input.json、final-unity-audit.json、final-console.json 与 compatibility/report.json。旧射击/输入验证器输出先备份，本次结果另存后恢复旧文件；未改写历史验收。
+
+---
+
+## 历史预检（2026-09-19，下文保留原记录）
 
 > 2026-09-19，complete-cardchain-session 实施期间实际执行。该报告验证编译边界；没有向 Unity 导入 Core、修改场景/包或运行 Unity 骇入联动。
 

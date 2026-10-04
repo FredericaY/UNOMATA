@@ -12,7 +12,7 @@ internal static class OptionGenerator
     internal static IReadOnlyList<CardData> BuildDeck()
     {
         var deck = new List<CardData>(48);
-        foreach (CardColor color in Enum.GetValues<CardColor>())
+        foreach (CardColor color in Enum.GetValues(typeof(CardColor)))
         {
             for (var number = 0; number <= 9; number++)
                 deck.Add(new CardData { Type = CardType.Number, Color = color, Number = number });

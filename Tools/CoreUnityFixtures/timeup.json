@@ -1,0 +1,344 @@
+{
+  "SchemaVersion": 1,
+  "Seed": 0,
+  "MaxSteps": 64,
+  "Name": "timeup",
+  "Config": {
+    "OptionCount": 5,
+    "TargetChainCount": 10,
+    "TotalTime": 20,
+    "SolvableRate": 1,
+    "WildAppearRate": 0
+  },
+  "Rolls": [
+    {
+      "Kind": "double",
+      "Min": 0,
+      "Max": 0,
+      "Value": 0.7262432699679598
+    },
+    {
+      "Kind": "double",
+      "Min": 0,
+      "Max": 0,
+      "Value": 0.8173253595909687
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 48,
+      "Value": 36
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 47,
+      "Value": 26
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 46,
+      "Value": 9
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 45,
+      "Value": 25
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 44,
+      "Value": 39
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 5,
+      "Value": 2
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 4,
+      "Value": 3
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 3,
+      "Value": 0
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 2,
+      "Value": 0
+    },
+    {
+      "Kind": "double",
+      "Min": 0,
+      "Max": 0,
+      "Value": 0.4673147003479836
+    },
+    {
+      "Kind": "double",
+      "Min": 0,
+      "Max": 0,
+      "Value": 0.6326590728166788
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 15,
+      "Value": 7
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 33,
+      "Value": 32
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 31,
+      "Value": 0
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 30,
+      "Value": 25
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 29,
+      "Value": 28
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 5,
+      "Value": 3
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 4,
+      "Value": 1
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 3,
+      "Value": 2
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 2,
+      "Value": 1
+    },
+    {
+      "Kind": "double",
+      "Min": 0,
+      "Max": 0,
+      "Value": 0.9919021753556571
+    },
+    {
+      "Kind": "double",
+      "Min": 0,
+      "Max": 0,
+      "Value": 0.032625198379450104
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 15,
+      "Value": 10
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 33,
+      "Value": 17
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 32,
+      "Value": 29
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 31,
+      "Value": 21
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 30,
+      "Value": 16
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 5,
+      "Value": 0
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 4,
+      "Value": 0
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 3,
+      "Value": 1
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 2,
+      "Value": 0
+    },
+    {
+      "Kind": "double",
+      "Min": 0,
+      "Max": 0,
+      "Value": 0.9885437791182398
+    },
+    {
+      "Kind": "double",
+      "Min": 0,
+      "Max": 0,
+      "Value": 0.6426974728902325
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 15,
+      "Value": 11
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 33,
+      "Value": 1
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 32,
+      "Value": 12
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 31,
+      "Value": 10
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 30,
+      "Value": 28
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 5,
+      "Value": 2
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 4,
+      "Value": 2
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 3,
+      "Value": 0
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 2,
+      "Value": 0
+    }
+  ],
+  "Steps": [
+    {
+      "Kind": "tick",
+      "Card": "",
+      "Index": 0,
+      "Delta": 0.1
+    },
+    {
+      "Kind": "select",
+      "Card": "Number/Green/2",
+      "Index": 0,
+      "Delta": 0
+    },
+    {
+      "Kind": "tick",
+      "Card": "",
+      "Index": 0,
+      "Delta": 0.1
+    },
+    {
+      "Kind": "select",
+      "Card": "Number/Green/5",
+      "Index": 0,
+      "Delta": 0
+    },
+    {
+      "Kind": "tick",
+      "Card": "",
+      "Index": 0,
+      "Delta": 0.1
+    },
+    {
+      "Kind": "select",
+      "Card": "Number/Green/8",
+      "Index": 4,
+      "Delta": 0
+    },
+    {
+      "Kind": "tick",
+      "Card": "",
+      "Index": 0,
+      "Delta": 19.7
+    }
+  ],
+  "Expected": {
+    "Reason": 0,
+    "ChainCount": 3,
+    "BasePot": 10,
+    "MaxPot": 10,
+    "OverflowCount": 0,
+    "IsMaxReached": false,
+    "SawDeadlock": false,
+    "Factor": 0.3
+  },
+  "Events": [
+    "round:Empty/-/-:Number/Green/2;Number/Yellow/7;Number/Yellow/0;Number/Green/3;Number/Red/9:False",
+    "success:1",
+    "round:Number/Green/2:Number/Green/5;Number/Yellow/9;Number/Red/0;Reverse/Yellow/-;Number/Yellow/5:False",
+    "success:2",
+    "round:Number/Green/5:Number/Yellow/9;Number/Yellow/0;Number/Blue/7;Number/Blue/5;Number/Green/8:False",
+    "success:3",
+    "round:Number/Green/8:Number/Red/1;Number/Blue/0;Number/Green/9;Reverse/Yellow/-;Number/Blue/2:False",
+    "timeup:3",
+    "end:TimeUp"
+  ]
+}

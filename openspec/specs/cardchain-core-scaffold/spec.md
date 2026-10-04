@@ -24,18 +24,19 @@
 
 ### Requirement: 统一编译配置
 
-`CardChainCore/Directory.Build.props` SHALL 集中声明所有项目共享的核心编译选项，包括 `TargetFramework=net8.0`、`Nullable=enable`、`ImplicitUsings=enable`、`LangVersion=latest`、`TreatWarningsAsErrors=true`。三个 `.csproj` SHALL NOT 重复声明这些属性。
+CardChainCore SHALL 保留三个项目及集中编译选项。Directory.Build.props SHALL 统一提供 Nullable=enable、ImplicitUsings=enable、LangVersion=latest、TreatWarningsAsErrors=true，并为 tests/console 提供 net8.0 目标。Core 项目 SHALL 声明 net8.0 与 netstandard2.1 双目标，使用相同运行源码集合；评估后不得因继承的单目标属性而漏构建其中之一。各项目 SHALL 不重复声明共享编译选项。
 
 #### Scenario: Directory.Build.props 包含约定属性
-
-- **WHEN** 读取 `CardChainCore/Directory.Build.props`
-- **THEN** 文件 SHALL 至少包含 `<TargetFramework>net8.0</TargetFramework>`、`<Nullable>enable</Nullable>`、`<ImplicitUsings>enable</ImplicitUsings>`、`<TreatWarningsAsErrors>true</TreatWarningsAsErrors>` 四个属性
+- **WHEN** 读取共享构建配置及三个项目的评估属性
+- **THEN** SHALL 存在约定的共享编译选项，tests/console 目标为 net8.0，Core 默认构建覆盖 net8.0 和 netstandard2.1
 
 #### Scenario: csproj 不重复声明公共属性
+- **WHEN** 检查三个项目文件
+- **THEN** SHALL 仅由 Core 声明其双目标例外；tests/console 不重复声明 TargetFramework，各项目不重复声明共享 Nullable/ImplicitUsings 等选项
 
-- **WHEN** 检查三个 `.csproj` 文件
-- **THEN** 任一 `.csproj` SHALL NOT 显式声明 `<TargetFramework>`、`<Nullable>`、`<ImplicitUsings>` 这三个已由 props 提供的属性
-
+#### Scenario: 同源双目标保持既有行为
+- **WHEN** 构建两种 Core 产物并执行原有测试与 Console
+- **THEN** 两个目标 SHALL 均零警告构建，运行源码集合一致，原有公开 API、规则和 Console 场景保持；测试 SHALL 实际执行且零失败零跳过，不以零测试或历史记录代替
 ---
 
 ### Requirement: Core 项目零运行时第三方依赖
@@ -116,12 +117,15 @@ console/Unomata.Core.Console/Unomata.Core.Console.csproj SHALL 设置 OutputType
 
 ### Requirement: Core 严禁引用 UnityEngine
 
-`src/Unomata.Core/` 下的所有 `.cs` 源文件 SHALL NOT 出现 `UnityEngine` 命名空间引用，且 `Unomata.Core.csproj` SHALL NOT 引用任何 Unity 相关 DLL 或包。该约束保证 Phase 4 迁移到 Unity 内 `Assembly Definition`（`noEngineReferences=true`）时不会发生符号缺失。
+src/Unomata.Core 下的运行源码 SHALL 不引用 UnityEngine/UnityEditor，Core 项目及两种产物 SHALL 不引用 Unity、QFramework、测试或 Console 程序集。Unity SHALL 消费由该唯一开发源生成的兼容库，不以在 Assets 内维护另一份 Core 源码作为迁入方式。
 
 #### Scenario: 源码无 UnityEngine 引用
+- **WHEN** 检查 Core 运行源码及项目引用
+- **THEN** SHALL 无 UnityEngine/UnityEditor 命名空间和 Unity 相关 DLL/包引用
 
-- **WHEN** 在 `src/Unomata.Core/` 递归搜索 `using UnityEngine` 文本
-- **THEN** SHALL 无任何匹配结果
+#### Scenario: 两种产物不引入宿主依赖
+- **WHEN** 检查 net8.0 与 netstandard2.1 产物的程序集引用及 Unity 内 Core 类型来源
+- **THEN** SHALL 无 Unity/QFramework/测试/Console 依赖，Unity 中仅由一个生成库提供 Core 类型
 
 ### Requirement: Console 是公开契约消费者
 
@@ -137,15 +141,15 @@ Console SHALL 仅通过 Core 的公开构造、方法、属性和事件驱动演
 
 ### Requirement: Unity 兼容性预检有明确证据边界
 
-本 change SHALL 交付针对最终 Core 源集合的可复现编译预检与单一源码接入方案，记录实际 Unity 编译器/语言/API 环境、候选库目标编译结果、成功或失败诊断和后续迁移项。正式三项目 net8.0 配置 SHALL 保持；预检 SHALL 不修改 Unity 场景/资产/包/项目设置，不建立第二份人工维护源码。
+兼容性预检 SHALL 针对当次 Core 源集合，记录实际 Unity 编译器/语言/API 环境、源码探测与候选库构建结果、诊断及单一源码接入方案。正式目标 SHALL 遵守当前统一编译配置；预检自身 SHALL 不修改正式项目目标、Unity 场景/资产/包/设置，不建立另一份人工维护源码。历史预检失败记录 SHALL 保留，新接入验收单独记录，不因选用 DLL 而要求直接源码探测必须通过。
 
 #### Scenario: 源码预检发现不兼容
 - **WHEN** 实际编译探测报告语言或 API 不兼容
-- **THEN** 报告 SHALL 保留失败证据、解释原因并列出后续修复及 Unity 导入/运行验证任务；不得表述为 Unity 已可使用
+- **THEN** SHALL 保留失败证据和原因；若选择同源 DLL 接入，说明源码路线未采用及替代验证，不把源码失败改写为成功或据此宣称 Unity 已可用
 
 #### Scenario: 候选库编译成功
 - **WHEN** 临时同源库目标成功生成 DLL
-- **THEN** SHALL 仅记录该目标编译通过，仍明确 Unity 导入、调用和生命周期验证未执行
+- **THEN** SHALL 仅记录目标编译通过，Unity 导入、调用与生命周期验收仍需各自真实执行并记录
 
 #### Scenario: 工具不可用
 - **WHEN** 编译器或引用环境缺失导致无法运行预检
@@ -153,4 +157,4 @@ Console SHALL 仅通过 Core 的公开构造、方法、属性和事件驱动演
 
 #### Scenario: 单一源码维护
 - **WHEN** 审查接入方案和预检产物
-- **THEN** SHALL 以 CardChainCore/src/Unomata.Core 为唯一开发源，后续 Unity 消费同源生成产物，临时探针/构建不进入正式运行程序集或 Git
+- **THEN** SHALL 以 CardChainCore/src/Unomata.Core 为唯一开发源，Unity 消费同源生成产物；临时探针、日志和 bin/obj 不进入正式运行程序集或 Git，正式发布库另按接入契约管理

@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "targetFramework": "netstandard2.1",
+  "configuration": "Release",
+  "sdkVersion": "8.0.425",
+  "inputFingerprint": "D081A7AED6D2EA9197074EE8464B9F56CAE3A5EF681ECB3D3E2BBD6076CF4F80",
+  "sourceCount": 12,
+  "buildOptions": [
+    "Deterministic=true",
+    "DebugType=None",
+    "IncludeSourceRevisionInInformationalVersion=false"
+  ],
+  "inputs": [
+    {
+      "path": "CardChainCore/Directory.Build.props",
+      "sha256": "203894C3C21F2CC75718D5311B7FD8F4FE06E64C5A038B747F03B85EE5436B14",
+      "kind": "build"
+    },
+    {
+      "path": "CardChainCore/src/Unomata.Core/CardChain/CardChainRules.cs",
+      "sha256": "A253A2BA77CD5CD3823D8B2AB765EF7014168D9C02DD5C0D0B1B7620680CDF44",
+      "kind": "source"
+    },
+    {
+      "path": "CardChainCore/src/Unomata.Core/CardChain/CardColor.cs",
+      "sha256": "301C93F737B38A31ED3ED7619F25EF43324814E42B7DCCC8AE7EC09825ACA17F",
+      "kind": "source"
+    },
+    {
+      "path": "CardChainCore/src/Unomata.Core/CardChain/CardData.cs",
+      "sha256": "54935A64220B99CAB82B3AA14FEA0190AB6B3F7FBC9105A0F34C313E7F8ED472",
+      "kind": "source"
+    },
+    {
+      "path": "CardChainCore/src/Unomata.Core/CardChain/CardType.cs",
+      "sha256": "DEFDF644094DC51D648BE0ADC8962C4480681CEA831F9DA8B81D4884EFD0A780",
+      "kind": "source"
+    },
+    {
+      "path": "CardChainCore/src/Unomata.Core/CardChain/ChainDirection.cs",
+      "sha256": "92E6DFA8A71EA12EC02A17183F66139C604624CEBE26FAB575FE97DF13472690",
+      "kind": "source"
+    },
+    {
+      "path": "CardChainCore/src/Unomata.Core/CardChain/ComboType.cs",
+      "sha256": "7CB35ECE8175A7A3D3855519A5634244992A4E1114FDA84E0DC8A5EB7C519EDA",
+      "kind": "source"
+    },
+    {
+      "path": "CardChainCore/src/Unomata.Core/CardChain/EndReason.cs",
+      "sha256": "CFDFEA9CA0AE8C8FBE963A8B5000B551D3A0C1F7F68C1CF8C59CFE03064840C0",
+      "kind": "source"
+    },
+    {
+      "path": "CardChainCore/src/Unomata.Core/CardChain/HackDifficultyConfig.cs",
+      "sha256": "CB6F21449D5D1A08B8C36E3677B16A20B84680F2E8509A5C6B5E39883234F9DB",
+      "kind": "source"
+    },
+    {
+      "path": "CardChainCore/src/Unomata.Core/CardChain/HackResult.cs",
+      "sha256": "FB23E5AFC7F6FBA8DE321D17E85CED52EA75D578ED4CDE142E3AF0C8E2CE583F",
+      "kind": "source"
+    },
+    {
+      "path": "CardChainCore/src/Unomata.Core/CardChain/HackSession.cs",
+      "sha256": "BB21D5E1EA4054639A0B865716016E4B91B9DAAB1CDC409D36E2A76F84BE4C6B",
+      "kind": "source"
+    },
+    {
+      "path": "CardChainCore/src/Unomata.Core/CardChain/OptionGenerator.cs",
+      "sha256": "617FE0F877BE19AB899F3760A40EE8F158C88DBD654FCE38CCA0E7901DC39E24",
+      "kind": "source"
+    },
+    {
+      "path": "CardChainCore/src/Unomata.Core/CardChain/SessionState.cs",
+      "sha256": "6BBE89C63B0C72DC42F183606B11A2349579368EDDF752E239BD2FCE8E6CC047",
+      "kind": "source"
+    },
+    {
+      "path": "CardChainCore/src/Unomata.Core/Unomata.Core.csproj",
+      "sha256": "D8447659D3A09ACFD38415BCA5EF9C3924D781BADA389FF0DD5C97A1850BE311",
+      "kind": "build"
+    },
+    {
+      "path": "Tools/Build-CoreForUnity.ps1",
+      "sha256": "0AEBC9919C977D02F40BBE172146790C2D481A974DB0178BD45178A85652E696",
+      "kind": "build"
+    }
+  ],
+  "assembly": {
+    "name": "Unomata.Core",
+    "version": "1.0.0.0",
+    "targetFramework": ".NETStandard,Version=v2.1",
+    "mvid": "d156f882-b62c-4e1a-a4f1-d223fbfa4d9a",
+    "sha256": "97CDEF33CFD9376CBE82B74327839D4FD3F916E548AF62BCA96889980E03DE67",
+    "sizeBytes": 17408,
+    "references": [
+      "netstandard"
+    ]
+  }
+}

@@ -1,0 +1,266 @@
+{
+  "SchemaVersion": 1,
+  "Seed": 12,
+  "MaxSteps": 64,
+  "Name": "overflow-reverse",
+  "Config": {
+    "OptionCount": 5,
+    "TargetChainCount": 1,
+    "TotalTime": 20,
+    "SolvableRate": 1,
+    "WildAppearRate": 0
+  },
+  "Rolls": [
+    {
+      "Kind": "double",
+      "Min": 0,
+      "Max": 0,
+      "Value": 0.9953470402375548
+    },
+    {
+      "Kind": "double",
+      "Min": 0,
+      "Max": 0,
+      "Value": 0.3383487706716865
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 48,
+      "Value": 7
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 47,
+      "Value": 5
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 46,
+      "Value": 28
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 45,
+      "Value": 2
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 44,
+      "Value": 12
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 5,
+      "Value": 2
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 4,
+      "Value": 1
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 3,
+      "Value": 2
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 2,
+      "Value": 0
+    },
+    {
+      "Kind": "double",
+      "Min": 0,
+      "Max": 0,
+      "Value": 0.8358880425039158
+    },
+    {
+      "Kind": "double",
+      "Min": 0,
+      "Max": 0,
+      "Value": 0.882071779054623
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 15,
+      "Value": 10
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 33,
+      "Value": 12
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 32,
+      "Value": 16
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 31,
+      "Value": 28
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 30,
+      "Value": 13
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 5,
+      "Value": 0
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 4,
+      "Value": 3
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 3,
+      "Value": 1
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 2,
+      "Value": 1
+    },
+    {
+      "Kind": "double",
+      "Min": 0,
+      "Max": 0,
+      "Value": 0.019962299624440398
+    },
+    {
+      "Kind": "double",
+      "Min": 0,
+      "Max": 0,
+      "Value": 0.22477575029468896
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 12,
+      "Value": 10
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 36,
+      "Value": 8
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 35,
+      "Value": 8
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 34,
+      "Value": 4
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 33,
+      "Value": 28
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 5,
+      "Value": 3
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 4,
+      "Value": 2
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 3,
+      "Value": 1
+    },
+    {
+      "Kind": "int",
+      "Min": 0,
+      "Max": 2,
+      "Value": 0
+    }
+  ],
+  "Steps": [
+    {
+      "Kind": "tick",
+      "Card": "",
+      "Index": 0,
+      "Delta": 0.1
+    },
+    {
+      "Kind": "select",
+      "Card": "Number/Red/2",
+      "Index": 0,
+      "Delta": 0
+    },
+    {
+      "Kind": "tick",
+      "Card": "",
+      "Index": 0,
+      "Delta": 0.1
+    },
+    {
+      "Kind": "select",
+      "Card": "Reverse/Red/-",
+      "Index": 4,
+      "Delta": 0
+    },
+    {
+      "Kind": "surrender",
+      "Card": "",
+      "Index": 0,
+      "Delta": 0
+    }
+  ],
+  "Expected": {
+    "Reason": 2,
+    "ChainCount": 2,
+    "BasePot": 1,
+    "MaxPot": 1,
+    "OverflowCount": 1,
+    "IsMaxReached": true,
+    "SawDeadlock": false,
+    "Factor": 1
+  },
+  "Events": [
+    "round:Empty/-/-:Number/Red/2;Number/Red/7;Number/Blue/3;Number/Red/5;Number/Green/6:False",
+    "success:1",
+    "max:1",
+    "round:Number/Red/2:Number/Green/4;Number/Green/7;Number/Green/1;Number/Yellow/9;Reverse/Red/-:False",
+    "success:2",
+    "direction:Descending",
+    "overflow:1",
+    "round:Reverse/Red/-:Number/Yellow/7;Reverse/Red/-;Number/Blue/8;Number/Blue/9;Number/Blue/4:False",
+    "end:Surrender"
+  ]
+}

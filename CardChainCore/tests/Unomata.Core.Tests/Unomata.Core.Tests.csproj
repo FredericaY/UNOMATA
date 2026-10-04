@@ -19,4 +19,7 @@
     <ProjectReference Include="..\..\src\Unomata.Core\Unomata.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="../../../Tools/CoreUnityFixtures/*.json" Link="CoreUnityFixtures/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>
