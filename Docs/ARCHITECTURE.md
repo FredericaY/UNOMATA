@@ -12,6 +12,7 @@
 | Unity 骇入 UI / Linking | `Assets/_Project/Scripts/Gameplay/Hacking/`、`Pause/` | HackSystem 唯一 Core 宿主、只读投影、世界面板、独立暂停时钟与引擎适配。首版与面板改版均已验收归档 |
 | 原型场景 | `Assets/_Project/Scenes/SampleScene.unity` | 当前角色、机甲射击、骇入面板/连线与全局暂停原型；范围内均已验收归档 |
 | 隔离资产验证 | `Assets/_Project/Scenes/Sandbox/` | Audio、BT、MechPack、SciFiArena、SciFiEffects、Shooting |
+| 03 号货运廊 | `Assets/_Project/Scenes/Sandbox/Freight03.unity` | 独立试景复用玩家与单个 Defender。Freight03Setup 和 Freight03Run 仅供编辑器组装与验证，场景使用静态模型、URP 材质和实体碰撞，玩法状态仍由既有系统管理 |
 
 环境版本见 [DEPENDENCIES.md](DEPENDENCIES.md)；项目没有来自 VG2 的 GameArchitecture 或 ShutdownIfInitialized API，不可直接复制其业务生命周期约定。
 

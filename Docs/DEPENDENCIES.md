@@ -10,6 +10,7 @@
 |---|---|
 | Unity Editor | **2022.3.62f3**，revision 96770f904ca7；见 ProjectSettings/ProjectVersion.txt |
 | Universal RP | **14.0.12** |
+| Blender | 03 号货运廊源稿使用 Steam 版 5.3.1、自带 Python 和 FBX 导出器。Unity 直接读取 FBX，无需本地 Blender、额外 MCP 或新增包 |
 | .NET（CardChainCore） | **.NET 8 SDK**；Core 同源 net8.0/netstandard2.1，tests/console 为 net8.0 |
 | Core 发布工具 | **PowerShell 7.2+**；本轮使用已有 7.6.5，工具不自动安装/升级 |
 | QFramework | 历史导入记录为 1.0.187-Unity2018Compatible，源码资产位于 Assets/QFramework/；不在 manifest 依赖中 |
@@ -98,6 +99,10 @@ manifest 配置了名为 Unity China 的 scoped registry：`https://packages.uni
 - ⚠ **已迁移-... 登记遗留**：迁移完成但有 Phase 6 待处理项（详见对应 change tasks.md 的"遗留项"段）
 - ⏳ **待迁移-`<change-name>`**：包刚导入 Asset 根目录或临时位置，等待指定 change 完成二层目录归位 + 副作用清理
 - ⏳ **待选型**：尚未挑选具体资产包，规划阶段占位条目
+
+### 03 号工业货运廊（2026-12-29，试制）
+
+依据项目[美术参考](Art/README.md)原创建模。源稿、脚本和导出步骤见[制作记录](Art/Freight03.md)。五个 FBX 位于 `Assets/_Project/Models/Freight03/`，对应 Prefab 与共享材质分别放在 `Prefabs/Freight03/` 与 `Materials/Freight03/`。使用自有云层 Shader、URP Lit、Blender 内置字体转网格和自绘 03 字形。无外购模型或新增字体文件。复用角色、机甲及现有特效，沿用原许可核对范围。
 
 ### 骇入面板改版（2026-12-29，已归档）
 

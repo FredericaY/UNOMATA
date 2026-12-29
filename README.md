@@ -4,7 +4,7 @@ UNOMATA combines third-person shooting with a real-time, UNO-inspired card chain
 
 ## Current status
 
-**2026-12-29 — [Current plan](Docs/TODO.md).** The redesigned hacking panel in SampleScene shows a white direction arrow on the current card. The user approved the design and we archived it. Next up are a modular test room based on the [transfer station concept](Docs/Art/README.md), one small enemy type, a playable linear level and a large final boss. Balance and polish follow playtesting. Endless waves are on hold.
+**2026-12-29 — [Current plan](Docs/TODO.md).** The [Freight 03 sandbox](Docs/Art/Freight03.md) pairs five original Blender modules with the approved hacking panel. The prototype was [archived](openspec/changes/archive/2026-12-29-prototype-freight-transfer-kit/tasks.md) after a positive playtest. Next up is the design of one small enemy, followed by combat tests in a modular room, a playable linear level and a large final boss. Endless waves are on hold.
 
 **2026-10-04 — hacking, pause and target connection accepted and archived:** The user confirmed final acceptance, including the cyan line from the active enemy to the floating panel. All 47 tasks are complete and ten capabilities are synced to main specs; see the [archived change](openspec/changes/archive/2026-10-04-unity-hacking-loop/proposal.md) and [evidence record](Docs/HACKING_LOOP.md). Original measurements, including the local 90–96fps result at a 120fps target, remain unchanged. Player resources and Player/IL2CPP remain future work.
 
@@ -47,7 +47,7 @@ UNOMATA 将第三人称射击与受 UNO 启发的实时接龙骇入结合，让�
 
 ## 当前状态
 
-**2026-12-29 [近期计划](Docs/TODO.md)** SampleScene 的新版骇入面板在当前牌内显示白色方向箭头。用户已认可当前版本，改版已归档。接下来按[云海高空转运站概念图](Docs/Art/README.md)制作模块化样板间，再做一种小型敌人、完整线性关卡和大型关底 Boss。实战后再平衡和打磨，无限波次暂缓。
+**2026-12-29 [近期计划](Docs/TODO.md)** [03 号货运廊试景](Docs/Art/Freight03.md)已接入五件原创 Blender 模块与已验收的骇入面板，试玩反馈良好，已[归档](openspec/changes/archive/2026-12-29-prototype-freight-transfer-kit/tasks.md)。下一步设计一种小型敌人，随后在模块化样板间验证战斗，再推进完整线性关卡和大型关底 Boss。无限波次暂缓。
 
 **2026-10-04 — 骇入、暂停及目标连线已验收归档**：用户确认包括当前敌人与漂浮面板青色连线在内的最终验收通过，47/47项完成，十份能力已同步正式规格。见[归档change](openspec/changes/archive/2026-10-04-unity-hacking-loop/proposal.md)和[验收记录](Docs/HACKING_LOOP.md)。120fps目标下本机90–96fps等原始实测保持不变。玩家资源及Player/IL2CPP仍留后续。
 

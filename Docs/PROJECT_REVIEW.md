@@ -1,8 +1,10 @@
 # UNOMATA — 重启回顾
 
+> 2026-12-29 [03 号货运廊](Art/Freight03.md)已试玩，整体反馈良好。五件 Blender 模块与独立 Unity 试景的[7 项任务](../openspec/changes/archive/2026-12-29-prototype-freight-transfer-kit/tasks.md)已完成并归档，[主规格](../openspec/specs/freight-transfer-kit/spec.md)已同步。试景中的 Defender 仍为静止靶，门框进深和掩体高度留待交战时复核。
+
 > 2026-12-29 骇入面板验收更正。用户确认当前版本没有问题，同意保留并归档。[归档任务](../openspec/changes/archive/2026-12-29-redesign-hacking-panel/tasks.md)中“用户对当前效果仍有保留”是对用户原意的误读。第 3.2 项按用户对整体效果的确认收尾，未另行提供各场景的逐项实机记录。[原始运行记录](../openspec/changes/archive/2026-12-29-redesign-hacking-panel/design.md)保持不变。
 
-接下来按[美术参考](Art/README.md)制作样板间，再推进小型敌人、线性关卡与关底 Boss。新场景中的读牌检查随关卡验证进行，见[近期计划](TODO.md)。下方按日期保存历史盘点和验收结论。
+下一步讨论小型敌人，再结合战斗验证样板间中的读牌、遮挡和走位，见[近期计划](TODO.md)。下方按日期保存历史盘点和验收结论。
 
 > 2026-10-04，unity-hacking-loop 原功能及追加活动目标连线均获用户最终验收，47/47 项完成，十份正式规格同步并归档。见[实施记录](HACKING_LOOP.md)。
 
