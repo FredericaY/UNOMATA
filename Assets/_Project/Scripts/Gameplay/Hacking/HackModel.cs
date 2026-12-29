@@ -25,6 +25,7 @@ namespace Unomata.Gameplay
         public int BasePot { get; internal set; }
         public int MaxPot { get; internal set; }
         public int OverflowCount { get; internal set; }
+        public float TotalTime { get; internal set; }
         public float TimeRemaining { get; internal set; }
         public float DeadlockRemaining { get; internal set; }
         public float FGuardRemaining { get; internal set; }
@@ -39,6 +40,7 @@ namespace Unomata.Gameplay
         {
             Context = HostId = SessionId = TargetId = CandidateId = PresentedSession = Guid.Empty;
             IsActive = IsDeadlock = IsMaxReached = false;
+            TotalTime = 0;
             Options = Array.Empty<HackCard>(); CurrentCard = HackCard.Empty;
             Outcome = default; ResultUntil = 0;
         }

@@ -52,7 +52,6 @@ namespace Unomata.Gameplay
             var camera = _pose.RenderCamera;
             bool ready = _pose.isActiveAndEnabled && _pose.IsInitialized && _pose.CameraFrame == Time.frameCount && camera != null;
             bool canPresent = _panel.isActiveAndEnabled && _panel.IsConfigured;
-            if (!_panel.IsConfigured) Report("Hacking panel is not configured; new sessions are disabled.");
             _architecture.SendCommand(new ProcessHackingFrameCommand(new HackTargetFrame(_context, _host, Time.frameCount,
                 ready, canPresent, camera != null ? camera.transform.position : Vector3.zero,
                 camera != null ? camera.transform.forward : Vector3.zero, transform.position)));

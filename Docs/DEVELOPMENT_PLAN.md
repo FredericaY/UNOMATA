@@ -1,6 +1,6 @@
 # 开发阶段规划
 
-> 更新：2026-10-04。Core技术接入与[unity-hacking-loop](../openspec/changes/archive/2026-10-04-unity-hacking-loop/proposal.md)均已验收归档，后者包含空间UI/目标连线、H期限及全局暂停，47/47项完成。下一份为最小敌人战斗与波次；近期路线见TODO，历史验收保持。
+> 2026-12-28 已选定[云海高空转运站](Art/README.md)。近期按骇入 UI → 建筑模块与样板间 → 一种小型敌人 → 线性关卡 → 大型关底 Boss → 平衡与打磨推进。原阶段编号用于追踪各模块，实际开发顺序见[近期计划](TODO.md)。无限波次暂缓。
 > A/B 沿用历史工作流编号（A=Core，B=Unity），不假定当前仍有原定人员分工。
 
 ## 阶段与现状
@@ -9,10 +9,11 @@
 |---|---|---|
 | Phase 0 环境与资产 | 工程、框架、资产与基础验证入口可用 | 工具环境已恢复；输入修复与场景验证通过，恢复阶段已获用户整体确认 |
 | Phase 1 Core | Console 可完整运行一次骇入，规则/事件/结束路径有测试 | A1–A7 已实现并通过独立自动验收；[complete-cardchain-session](../openspec/changes/archive/2026-09-19-complete-cardchain-session/proposal.md) 三份主规格已同步，28/28任务完成并归档 |
-| Phase 2 Unity TPS | 移动、瞄准、射击、受击、敌人和波次形成闭环 | 移动、瞄准、输入、射击、胶囊受击与音频已验收；敌人资产/动画/UI 已验收，当前人物小阶段完成；AI/波次及完整战斗闭环未完成，下一步另行讨论 |
-| Phase 3 副线 UI | 可显示牌、选项、计时、链数与反馈 | 数字键、横向3–5选项、惯性世界面板/目标连线均已通过运行与用户验收，已归档 |
+| Phase 2 Unity TPS | 玩家与敌人可以相互攻击，战败可重试 | 移动、瞄准、射击、敌人受击与表现已验收。小型敌人攻击、玩家受伤反馈和重试待实现 |
+| Phase 3 副线 UI | 移动射击中能迅速辨认当前牌、方向和选项 | 首版数字键、3–5 选项、世界面板及目标连线已验收。新版已按当前实现归档，在样板间补验箭头与读数 |
 | Phase 4 双线联动 | Core 接入 Unity，骇入结果正确作用于目标 | 同源DLL已验收；HackSystem/Linking、目标H期限及暂停已验收；资源系统未实现 |
-| Phase 5 平衡 | 波次、难度与同步率形成可评估体验 | 未开始 |
+| 样板间与关卡 | 先在一段转运通道验证美术与战斗视野，再串联遭遇、重试和关底战 | 参考图已选定，建筑模块、样板间与关卡待制作 |
+| Phase 5 平衡 | 评估遭遇难度、接牌时长与实战收益 | 已登记短链提前结算问题，调参暂缓 |
 | Phase 6 打磨与研究验证 | 回答游戏设计中的双线验证问题 | 未开始 |
 
 ## 恢复里程碑 R
@@ -45,7 +46,7 @@ A1–A7 已实现；[complete-cardchain-session](../openspec/changes/archive/202
 | B1c.1 / B1c.2 | 脚步落地音与 Audio QFramework | 已先于 B1b.4 归档，不再作为其未来下游 |
 | B2a / B2b + B3a 受击部分 | 瞄准射击、胶囊伤害结算与素材反馈 | unity-shooting-damage-loop 已通过自动验证与用户最终验收，33/33 完成；5 份正式规格已同步，2026-09-19 归档 |
 | B3a 资产与表现部分 | 敌人模型、骨架、动画和简单 UI | [unity-enemy-presentation](../openspec/changes/archive/2026-09-19-unity-enemy-presentation/proposal.md) 已实现 mech_defender、三态动画及头顶 UI，自动验证及用户验收全部通过，含 TMP 整理 29/29 项完成并归档 |
-| B3b / B3c | 敌人 AI、波次 | 未实现，WaveSystem 仅有空方法 |
+| B3b / B3c | 原规划的敌人 AI、波次 | 敌人攻击移入小型敌人阶段。WaveSystem 仅有空方法，暂不扩展无限波次 |
 | B4 | 骇入目标检测/触发 | 当前相机/25m/存活身份检测、StartHackCommand正式路由已实现并验收归档 |
 
 最小战斗推进时先定义可独立使用的受击契约，再让射击和敌人接入，避免旧清单中 B2a/B3a 互相依赖的表述。HP、减免和死亡规则归 System/Model；Controller 承接碰撞与场景表现。保留 Raycast 射击、Behavior Designer AI 等原设计方向，具体实施通过新 change 明确，不照搬旧伪代码。
@@ -60,7 +61,7 @@ A1–A7 已实现；[complete-cardchain-session](../openspec/changes/archive/202
 
 ## Phase 4 — 双线联动
 
-完整双线体验的前置是完整Core与最小TPS战斗闭环；技术接入不等待AI/波次。近期顺序：① [integrate-cardchain-core-unity](../openspec/changes/archive/2026-09-20-integrate-cardchain-core-unity/proposal.md)（20/20完成并归档）；② [unity-hacking-loop](../openspec/changes/archive/2026-10-04-unity-hacking-loop/proposal.md)（47/47完成并验收归档）；③ unity-arena-combat-loop（未创建）。范围以[TODO](TODO.md)为准，不代表所有阶段完成。当前仅验收Unity Editor，发行平台和Player后端仍待后续明确。
+已归档 [integrate-cardchain-core-unity](../openspec/changes/archive/2026-09-20-integrate-cardchain-core-unity/proposal.md)（20/20）与 [unity-hacking-loop](../openspec/changes/archive/2026-10-04-unity-hacking-loop/proposal.md)（47/47）。原拟的 `unity-arena-combat-loop` 未创建，相关工作按[近期计划](TODO.md)拆分。当前仅验收 Unity Editor，发行平台和 Player 后端仍待明确。
 
 - 根据 [Core 预检](CORE_COMPATIBILITY.md) 已完成兼容 API 修复、同源双目标构建及当前 Editor 的 DLL 导入/调用验收；历史复制源码方案已由单一源码 DLL 替代，独立 Player/IL2CPP 验证另行推进。
 - HackSystem 管理会话、Tick、订阅与结束；Linking 把 Core 事实转换为 Unity 命令，UI 只表现。
@@ -68,8 +69,12 @@ A1–A7 已实现；[complete-cardchain-session](../openspec/changes/archive/202
 - 第2份接入弃牌/死局窗口及溢出结果显示，采用已确认固定原型配置，全部期限随全局暂停冻结。实际SyncRate、回复库存/回血及未满档惩罚另行规划；满档免罚和收益保留不变，初值及同帧顺序见TODO和change design。
 - 验收正常与失败路径、重复结束、目标消失、场景退出、输入与事件清理。
 
+## 线性关卡与关底战（规划）
+
+小型敌人能形成威胁后，先用一关验证路线、遭遇、失败重试和临时终点。建议搭建时试出关底战所需的视线、掩体和跳跃空间，再设计并接入大型 Boss，复验从开场到通关的完整流程。具体招式与关卡布局待定。
+
 ## Phase 5–6 — 平衡、打磨与研究
 
-在闭环可玩后再调整波次参数、同步率、未满档惩罚、效果持续时间、满档门槛与充能缓存等数值；满档免罚及溢出不再增加 H 是已确认规则。后续处理 VFX/音频/UI、美术和动画手感，并录制游玩结果，回答 [GAME_DESIGN.md](GAME_DESIGN.md) 的验证问题。
+可玩后再比较短链与长链的总击杀时间及受伤风险，结合关卡节奏评估难度和效果期限。同步率、未满档惩罚与充能缓存另行确认。满档免罚及溢出不再增加 H 是已确认规则。后续处理 VFX、音频、美术和动画手感，并录制游玩结果，回答 [GAME_DESIGN.md](GAME_DESIGN.md) 的验证问题。
 
 详细旧清单保存在 [2026-06-01 快照](Archive/2026-06-01-DEVELOPMENT_PLAN.md)，仅用于追溯当时方案。

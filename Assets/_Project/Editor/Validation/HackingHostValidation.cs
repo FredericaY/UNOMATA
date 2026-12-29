@@ -79,6 +79,18 @@ namespace Unomata.EditorValidation
                     f.Begin(0); f.Select(0); f.Hack.ResetInput(); f.Process();
                     check(f.Model.ChainCount == 0, "input epoch reset discards pending selection");
                 }
+                using (var f = new Fixture(total: 7.5f, guard: 0))
+                {
+                    f.Start(); f.Begin(.5f); f.Process();
+                    check(f.Model.TotalTime == 7.5f && f.Model.TimeRemaining == 7, "remaining time never overwrites initial duration");
+                    f.Begin(0); f.Toggle(); f.Process();
+                    check(!f.Model.IsActive && f.Model.TotalTime == 0, "duration cleared after settlement");
+                    f.Hack.Configure(f.Context, f.Host, new HackingSettings(3, 10, 35, 1, 0, 25, 0, 2, 10, -1), Array.Empty<int>());
+                    f.Start();
+                    check(f.Model.TotalTime == 35 && f.Model.TimeRemaining == 35, "new session projects new duration");
+                    f.Hack.EndHost(f.Context, f.Host);
+                    check(f.Model.TotalTime == 0, "host release clears duration");
+                }
                 foreach (int count in new[] { 3, 4, 5 })
                 {
                     using (var f = new Fixture(options: count))

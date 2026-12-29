@@ -41,7 +41,7 @@ namespace Unomata.EditorValidation
         private static Mouse _mouse;
         private static HackingProfile _temporaryProfile;
         private static Factory _factory;
-        private static readonly string Output = ".utmp/hacking-loop";
+        private static readonly string Output = ".utmp/redesign-hacking-panel";
 
         public static string Status() => JsonConvert.SerializeObject(new
         { state = _state, stage = _stage, error = _error, checks = Checks.Count, targetFps = _fps, cleanupComplete = _cleaned });
@@ -95,16 +95,17 @@ namespace Unomata.EditorValidation
                 if (component != null) component.SendMessage("OnApplicationFocus", focused, SendMessageOptions.DontRequireReceiver);
         }
         private static void Suspend(bool suspended) => _runtime.SendMessage("OnApplicationPause", suspended);
-        private static async Task Configure(int options = 3, string tape = null, float total = 20, float effect = 10)
+        private static async Task Configure(int options = 3, string tape = null, float total = 20, float effect = 10, PanelDraws draws = null)
         {
             Input(); await Frames(2); _host.enabled = false;
             _factory.Fixture = tape != null ? JsonConvert.DeserializeObject<CoreUnityFixture>(File.ReadAllText("Tools/CoreUnityFixtures/" + tape + ".json")) : null;
             var config = _factory.Fixture?.Config.ToConfig();
+            _factory.Draws = draws;
             Field(_temporaryProfile, "_optionCount", config?.OptionCount ?? options);
             Field(_temporaryProfile, "_basePot", config?.TargetChainCount ?? 10);
             Field(_temporaryProfile, "_totalTime", total);
-            Field(_temporaryProfile, "_solvableRate", config?.SolvableRate ?? 1f);
-            Field(_temporaryProfile, "_wildAppearRate", config?.WildAppearRate ?? 0f);
+            Field(_temporaryProfile, "_solvableRate", config?.SolvableRate ?? (draws != null ? .95f : 1f));
+            Field(_temporaryProfile, "_wildAppearRate", config?.WildAppearRate ?? (draws != null ? .05f : 0f));
             Field(_temporaryProfile, "_effectTime", effect);
             _host.enabled = true; await Frames(4);
             Check(_hack.HostId == _host.HostId && _hack.CandidateId != Guid.Empty, "configured host has a live center-ray candidate: " + options + "/" + tape);
@@ -151,7 +152,8 @@ namespace Unomata.EditorValidation
                 Check(_enemies.Length == 3 && _enemies.All(e => e.Snapshot.IsAlive && e.Snapshot.HackFactor == 0), "formal scene has three H=0 live targets");
                 Check(_host.Panel.IsConfigured, "world panel references are complete");
                 wallStart = Time.realtimeSinceStartupAsDouble; startFrame = Time.frameCount;
-                if (_mode == "visual") await VisualIntegration();
+                if (_mode == "panel") await PanelIntegration();
+                else if (_mode == "visual") await VisualIntegration();
                 else if (_mode == "edges") await EdgeIntegration();
                 else if (_mode == "link") await TargetLinkIntegration();
                 else
@@ -161,7 +163,9 @@ namespace Unomata.EditorValidation
                 {
                     await Configure(count); await Open();
                     Check(_hack.Options.Count == count, "real host option count " + count);
-                    Check(_host.Panel.CurrentCard.DisplayedGlyph == "-" && _host.Panel.CurrentCard.DisplayedKey == "CURRENT", "Empty has distinct current label " + count);
+                    Check(_host.Panel.CurrentCard.DisplayedSymbol == HackingPanelGraphic.Shape.Empty &&
+                        _host.Panel.CurrentCard.DisplayedDirection == HackingPanelGraphic.Shape.Up &&
+                        _host.Panel.CurrentCard.DisplayedKey == "", "Empty has brackets and an up arrow without a key " + count);
                     for (int i = 0; i < 5; i++)
                         Check(_host.Panel.Option(i).gameObject.activeSelf == (i < count) &&
                             (i >= count || _host.Panel.Option(i).DisplayedKey == (i + 1).ToString()), "ordered independent keycap " + count + "/" + i);
@@ -226,7 +230,7 @@ namespace Unomata.EditorValidation
                 if (_temporaryProfile != null) Object.Destroy(_temporaryProfile);
                 Application.runInBackground = background; Application.targetFrameRate = fps; QualitySettings.vSyncCount = vsync;
                 _running = false; _cleaned = true;
-                File.WriteAllText(Output + "/" + (_mode == "visual" ? "visual" : _mode == "edges" ? "edges" : _mode == "link" ? "link" : "runtime") + "-" + _fps + ".json", JsonConvert.SerializeObject(new
+                File.WriteAllText(Output + "/" + (_mode == "panel" ? "panel" : _mode == "visual" ? "visual" : _mode == "edges" ? "edges" : _mode == "link" ? "link" : "runtime") + "-" + _fps + ".json", JsonConvert.SerializeObject(new
                 { state = _state, stage = _stage, error = _error, checks = Checks, cases = Cases, cleanupComplete = _cleaned }, Formatting.Indented));
             }
         }
@@ -268,9 +272,10 @@ namespace Unomata.EditorValidation
         private sealed class Factory : IHackSessionFactory
         {
             internal CoreUnityFixture Fixture;
+            internal PanelDraws Draws;
             internal TapeRandom Tape;
             public HackSession Create(HackDifficultyConfig config) => new HackSession(config,
-                Fixture != null ? Tape = new TapeRandom(Fixture.Rolls) : new System.Random(1701));
+                Fixture != null ? Tape = new TapeRandom(Fixture.Rolls) : (System.Random)Draws ?? new System.Random(1701));
         }
         private sealed class TapeRandom : System.Random
         {

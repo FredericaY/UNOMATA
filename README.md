@@ -1,10 +1,12 @@
 # UNOMATA
 
-UNOMATA is a dual-loop gameplay prototype: a third-person arena shooter combined with a UNO-inspired hacking card chain.
+UNOMATA combines third-person shooting with a real-time, UNO-inspired card chain for hacking enemies.
 
 ## Current status
 
-**2026-10-04 — hacking, pause and target connection accepted and archived:** The user confirmed final acceptance, including the cyan line from the active enemy to the floating panel. All 47 tasks are complete and ten capabilities are synced to main specs; see the [archived change](openspec/changes/archive/2026-10-04-unity-hacking-loop/proposal.md) and [evidence record](Docs/HACKING_LOOP.md). Original measurements, including the local 90–96fps result at a 120fps target, remain unchanged. The next planned change covers enemy attacks, player death/restart and waves; player resources and Player/IL2CPP remain future work.
+**2026-12-29 — [Current plan](Docs/TODO.md).** The new hacking panel in SampleScene shows a white direction arrow on the current card. The implementation is archived. Players will review readability in the test room. Next up are a modular test room based on the [transfer station concept](Docs/Art/README.md), one small enemy type, a playable linear level and a large final boss. Balance and polish follow playtesting. Endless waves are on hold.
+
+**2026-10-04 — hacking, pause and target connection accepted and archived:** The user confirmed final acceptance, including the cyan line from the active enemy to the floating panel. All 47 tasks are complete and ten capabilities are synced to main specs; see the [archived change](openspec/changes/archive/2026-10-04-unity-hacking-loop/proposal.md) and [evidence record](Docs/HACKING_LOOP.md). Original measurements, including the local 90–96fps result at a 120fps target, remain unchanged. Player resources and Player/IL2CPP remain future work.
 
 Recovery accepted by the user on **2026-09-18**. The pre-restart baseline was commit `b501cde` (2026-06-01). This remains an early prototype without a complete gameplay loop.
 
@@ -41,11 +43,13 @@ Open the project with the pinned Unity Editor, then open SampleScene. The Editor
 
 # UNOMATA（中文）
 
-双线玩法原型：第三人称竞技场射击 + UNO 改编的接龙骇入，验证两条玩法同时运行的设计。
+UNOMATA 将第三人称射击与受 UNO 启发的实时接龙骇入结合，让玩家在战斗中同时操作两条玩法。
 
 ## 当前状态
 
-**2026-10-04 — 骇入、暂停及目标连线已验收归档**：用户确认包括当前敌人与漂浮面板青色连线在内的最终验收通过，47/47项完成，十份能力已同步正式规格。见[归档change](openspec/changes/archive/2026-10-04-unity-hacking-loop/proposal.md)和[验收记录](Docs/HACKING_LOOP.md)。120fps目标下本机90–96fps等原始实测保持不变。下一份计划接入敌人攻击、玩家死亡/重开与波次；玩家资源及Player/IL2CPP仍留后续。
+**2026-12-29 [近期计划](Docs/TODO.md)** SampleScene 的新版骇入面板已在当前牌内显示白色方向箭头，当前实现已归档，实战可读性留到样板间复验。随后按[云海高空转运站概念图](Docs/Art/README.md)制作模块化样板间，再做一种小型敌人、完整线性关卡和大型关底 Boss。实战后再平衡和打磨，无限波次暂缓。
+
+**2026-10-04 — 骇入、暂停及目标连线已验收归档**：用户确认包括当前敌人与漂浮面板青色连线在内的最终验收通过，47/47项完成，十份能力已同步正式规格。见[归档change](openspec/changes/archive/2026-10-04-unity-hacking-loop/proposal.md)和[验收记录](Docs/HACKING_LOOP.md)。120fps目标下本机90–96fps等原始实测保持不变。玩家资源及Player/IL2CPP仍留后续。
 
 **2026-09-18** 用户确认恢复阶段完成，项目已回到暂停开发时的基线。重启前基线为 `b501cde`（2026-06-01）；完整游戏循环仍未实现。
 

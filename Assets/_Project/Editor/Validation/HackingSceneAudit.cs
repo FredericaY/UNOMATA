@@ -80,6 +80,11 @@ namespace Unomata.EditorValidation
             check(clothReferences.arraySize == cloths.Length && Enumerable.Range(0, clothReferences.arraySize).All(i =>
                 cloths.Contains((MagicaCloth2.MagicaCloth)clothReferences.GetArrayElementAtIndex(i).objectReferenceValue)), "saved pause runtime references every scene cloth");
             var host = components.OfType<HackingController>().Single(); var panel = components.OfType<HackingPanelView>().Single();
+            var graphics = panel.GetComponentsInChildren<HackingPanelGraphic>(true);
+            check(graphics.Length > 0 && graphics.All(g => g.GetComponent<CanvasRenderer>() != null && !g.raycastTarget),
+                "saved custom graphics have renderers and never intercept input");
+            check(panel.GetComponent<HackingTargetLinkView>().IsConfigured && panel.GetComponentsInChildren<LineRenderer>(true).Length == 2,
+                "saved camera, target anchors and two line renderers survive panel rebuild");
             check(host.Profile == profile && host.Panel == panel && panel.IsConfigured, "saved scene reload retains complete host/panel/font references");
             check(components.OfType<EnemyController>().Count() == 3 && components.OfType<EnemyController>().All(x => x.Profile.Settings.HackFactor == 0), "saved formal enemies all start at H=0");
             foreach (var text in roots.SelectMany(x => x.GetComponentsInChildren<TMP_Text>(true)))

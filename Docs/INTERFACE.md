@@ -93,7 +93,7 @@ Core 仅提供满档状态、溢出事实与结束结果。满档不提前修改
 ---
 
 ### `HackDifficultyConfig`
-难度参数数据类，由Unity端从配置生成后传入 `HackSession`；当前提案使用固定原型配置，未来波次/SyncRate映射另行接入。
+难度参数数据类，由 Unity 端从配置生成后传入 `HackSession`。当前使用固定原型配置，是否按关卡进度或 SyncRate 调整由后续设计决定。
 
 ```csharp
 namespace Unomata.Core
@@ -260,7 +260,9 @@ namespace Unomata.Core
 | 结果 | Core调用返回后按会话身份最多消费一次，只向原存活身份应用H；满档不提前应用 |
 | 效果 | EnemySystem管理每目标期限/版本；H默认10s后归零，与面板/当前会话无关 |
 | 暂停 | 独立Pause Model/System合成Manual/FocusLost/ApplicationSuspended；适配桥冻结并恢复引擎/表现 |
-| 表现 | 准星右侧世界空间面板、极小死区/惯性、环境不遮牌；敌人头顶UI另按原遮挡规则 |
+| 表现 | 准星右侧世界空间面板保留死区和惯性，环境不遮牌。敌人头顶 UI 沿用原遮挡规则 |
+| 会话时间条 | `HackSystem` 在启动时投影 `HackModel.TotalTime`，释放会话时清零。活动面板用 `TimeRemaining / TotalTime` 显示比例，隐藏与暂停不改变分母 |
+| 显示确认 | `HackingPanelView` 按 `ViewRevision` 同步当前牌、`Direction` 与原顺序选项。必要图形缺失时隐藏并通过 `ClearHackPresentationCommand` 清除确认，恢复后只确认当前轮 |
 | 活动目标连线 | HackingTargetLinkView只读TargetId并匹配显式场景绑定，连接躯干Collider中心与HackingPanelView.TryGetLinkAnchor返回的面板边缘；不消费候选身份、不写Model，结束/失效隐藏，暂停冻结 |
 
 ### 输入顺序和窗口

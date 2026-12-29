@@ -68,6 +68,7 @@ namespace Unomata.EditorValidation
                     try
                     {
                         texture.Create(); camera.targetTexture = texture; await Frames(4);
+                        Check(Mathf.Approximately(camera.aspect, (float)size.x / size.y), "link capture has correct aspect " + size);
                         Check(view.IsVisible && _host.Panel.TryGetLinkAnchor(out endpoint) && Vector3.Distance(endpoint, view.PanelEndpoint) < .0001f,
                             "target connection remains aligned at " + size);
                         SaveTexture(texture, "target-link-" + size.x + "x" + size.y);

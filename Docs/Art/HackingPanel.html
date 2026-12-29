@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UNOMATA · 骇入面板设计稿 01</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--cyan:#68e5f7;--mint:#48efa4;--muted:#9cafb9}
+body{margin:0;background:#0e1319;color:#f4f7f7;font:14px/1.6 "Segoe UI","Microsoft YaHei",sans-serif}
+main{max-width:1500px;width:94%;margin:0 auto 4em}
+header,nav,aside,footer{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem}
+header{padding:1.45rem 0 1rem;gap:1.2rem;border-bottom:1px solid #31414b}
+h1{margin:0;font:800 clamp(18px,2vw,25px)/1 Arial;letter-spacing:.12em}
+h1:before{content:"";display:inline-block;width:.63em;height:.73em;transform:skew(-21deg);margin-right:.55em;background:linear-gradient(90deg,var(--cyan) 40%,transparent 40% 56%,var(--cyan) 56%)}
+header small{font:600 12px/1.6 Consolas,monospace;letter-spacing:.13em;color:var(--cyan);margin-left:auto}
+nav{padding:.9em 0;gap:4px}
+label{cursor:pointer;padding:.4em 1.05em;border-radius:3px;color:#bbcad3;font-weight:600;white-space:nowrap}
+label:hover{background:#26343d;color:#fff}
+input{position:absolute;opacity:0;width:1px;height:1px}
+#up:checked ~ nav [for="up"],
+#down:checked ~ nav [for="down"],
+#reverse:checked ~ nav [for="reverse"],
+#wild:checked ~ nav [for="wild"],
+#start:checked ~ nav [for="start"],
+#dead:checked ~ nav [for="dead"],
+#max:checked ~ nav [for="max"],
+#extra:checked ~ nav [for="extra"],
+#original:checked ~ nav [for="original"],
+#large:checked ~ nav [for="large"]{background:var(--cyan);color:#081d24}
+#up:focus-visible ~ nav [for="up"],
+#down:focus-visible ~ nav [for="down"],
+#reverse:focus-visible ~ nav [for="reverse"],
+#wild:focus-visible ~ nav [for="wild"],
+#start:focus-visible ~ nav [for="start"],
+#dead:focus-visible ~ nav [for="dead"],
+#max:focus-visible ~ nav [for="max"],
+#extra:focus-visible ~ nav [for="extra"],
+#original:focus-visible ~ nav [for="original"],
+#large:focus-visible ~ nav [for="large"]{outline:2px solid white;outline-offset:2px}
+label[for="large"]{margin-left:auto;border:1px solid #40545e}
+.stage{width:100%;aspect-ratio:1672/941;position:relative;container-type:inline-size;margin-bottom:5.4rem}
+.stage img{display:block;width:100%;height:100%}
+.sample{display:none;--edge:var(--cyan);--bar:var(--mint)}
+#up:checked ~ .stage .up,
+#down:checked ~ .stage .down,
+#reverse:checked ~ .stage .reverse,
+#wild:checked ~ .stage .wild,
+#start:checked ~ .stage .start,
+#dead:checked ~ .stage .dead,
+#max:checked ~ .stage .max,
+#extra:checked ~ .stage .extra,#original:checked ~ .stage .original{display:block}
+.hud{position:absolute;left:58.48%;width:35.75%;top:42.1%;height:22.9%;filter:drop-shadow(0 .36cqw .6cqw #06101855);font-family:Arial,sans-serif;font-variant-numeric:tabular-nums;isolation:isolate}
+.hud:before,.hud:after{content:"";position:absolute;inset:0;--cut:1.42cqw;clip-path:polygon(var(--cut) 0,calc(100% - var(--cut)) 0,100% var(--cut),100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,var(--cut) 100%,0 calc(100% - var(--cut)),0 var(--cut));z-index:-2;background:var(--edge)}
+.hud:after{inset:max(1px,.112cqw);--cut:1.36cqw;z-index:-1;background:linear-gradient(120deg,#0e1f26,#15272e 52%,#0d1c23)}
+.n4 .hud{left:57.4%;width:38%}
+.n5 .hud{left:55.9%;width:41%}
+.clock{position:absolute;left:5%;right:5%;top:6%;height:19%;display:flex;align-items:center;gap:.9cqw;font-size:1.44cqw;font-weight:700;line-height:1}
+.release,.clock b{display:flex;align-items:center;gap:.4cqw;letter-spacing:.04em;color:#c1d1d8;font-size:1.02cqw}
+.clock b{color:var(--bar);font-weight:800}
+.clock strong{width:4.1cqw;text-align:right}
+.track{flex:1;background:#405058;height:.5cqw;border-radius:.1cqw;overflow:hidden}
+.track:before{content:"";display:block;width:var(--time);height:100%;background:var(--bar)}
+.hand{position:absolute;left:5%;right:5%;top:30%;bottom:6.8%;display:flex;gap:1cqw}
+.current,.opt{display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+.current{width:8.95cqw}
+.opt{flex:1;min-width:0}
+.divider{width:.11cqw;background:#dcebee;margin:.3cqw .48cqw 0;height:67%}
+.tile{height:73%;width:100%;display:flex;align-items:center;justify-content:center;font-size:4.6cqw;line-height:1;font-weight:700;color:var(--ink);background:#ffffff05;border:1px solid #ffffff24;border-radius:.2cqw}
+.current .tile{gap:.72cqw;background:color-mix(in srgb,var(--ink) 9%,transparent);border-color:color-mix(in srgb,var(--ink) 47%,transparent)}
+.n5 .opt .tile{font-size:4cqw}
+.icon{width:.72em;height:.72em;flex-shrink:0}
+.dir{color:white;width:2.4cqw;height:3.6cqw}
+.south{transform:rotate(180deg)}
+.g{--ink:var(--mint)}.b{--ink:#58bcff}.y{--ink:#ffdc4c}.r{--ink:#ff666c}.w,.n{--ink:#ccdfe8}
+kbd{display:grid;place-items:center;background:#eff5f6;color:#0d1922;border-radius:.17cqw;font:700 1.39cqw/1 Arial;width:2.08cqw;height:1.75cqw}
+.release kbd{background:none;border:1px solid currentColor;color:inherit;font-size:.97cqw;width:1.3cqw;height:1.27cqw}
+.stats{width:100%;display:flex;justify-content:center;align-items:center;gap:.56cqw;height:1.75cqw;font:700 1.16cqw/1 Arial}
+.stats i{color:var(--muted);font-style:normal;margin:0 .15em}
+.stats span{color:#b6c9d3;font-size:1.01cqw}
+.stats em{color:var(--mint);font-style:normal}
+.start .release{color:#98a6af}
+.dead{--edge:#ff6b75;--bar:#ff8384}
+.max,.extra{--edge:var(--mint)}
+.caption{position:absolute;top:100%;left:0;right:0;color:#d8e3e7;font-size:14px;line-height:1.65;margin:1rem 0 0}
+.caption span{color:var(--cyan);font-weight:700;margin-right:1rem}
+#large:checked ~ .stage{background:radial-gradient(ellipse,#223644,#131c24)}
+#large:checked ~ .stage img{visibility:hidden}
+#large:checked ~ .stage .hud{transform:translate(-50%,-50%) scale(2.22);left:50%;top:50%}
+#original:checked ~ .stage img{visibility:visible}
+#original:checked ~ nav [for="large"]{display:none}
+aside{align-items:flex-start;border-top:1px solid #35444f;padding:1.4rem 0;gap:2rem}
+aside>div{flex:1;min-width:14rem}
+aside b{font-weight:600;font-size:15px}
+aside p,footer{color:#b1c1c9;margin:.35rem 0;font-size:13px}
+footer{border-top:1px solid #35444f;padding-top:1em;justify-content:space-between}
+a{color:var(--cyan);text-underline-offset:.3em}
+@media(max-width:720px){main{width:96%}label{padding:.3em .6em}header{gap:.6rem}header small{display:none}.stage{margin-bottom:7.8rem}aside{gap:1em}.caption{font-size:13px}}
+</style>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+<defs>
+  <symbol id="arrow" viewBox="0 0 40 60"><path fill="currentColor" d="M20 0 40 27H27V60H13V27H0Z"/></symbol>
+  <symbol id="rev" viewBox="0 0 60 60"><path fill="currentColor" d="M4 17 20 2v10h25l10 10H20v10zM56 43 40 58V48H15L5 38h35V28z"/></symbol>
+  <symbol id="any" viewBox="0 0 60 60"><path fill="#66dcff" d="M30 0 43 13 30 26 17 13Z"/><path fill="#ff6566" d="M47 17 60 30 47 43 34 30Z"/><path fill="#ffd952" d="M30 34 43 47 30 60 17 47Z"/><path fill="#49eda4" d="M13 17 26 30 13 43 0 30Z"/></symbol>
+  <symbol id="empty" viewBox="0 0 60 60"><path fill="none" stroke="currentColor" stroke-width="5" d="M6 23V7h16m16 0h16v16m0 14v16H38m-16 0H6V37"/><path d="M18 28h24v5H18z" fill="currentColor"/></symbol>
+</defs></svg>
+<main>
+  <header><h1>UNOMATA</h1><span>骇入面板　/　设计稿 01</span><small>RELAY　03　　HUD STUDY</small></header>
+  <input type="radio" name="sample" id="up" checked>
+  <input type="radio" name="sample" id="down">
+  <input type="radio" name="sample" id="reverse">
+  <input type="radio" name="sample" id="wild">
+  <input type="radio" name="sample" id="start">
+  <input type="radio" name="sample" id="dead">
+  <input type="radio" name="sample" id="max">
+  <input type="radio" name="sample" id="extra">
+  <input type="radio" name="sample" id="original">
+  <input type="checkbox" id="large">
+  <nav aria-label="对照不同的牌面状态">
+    <label for="up">递增</label>
+    <label for="down">递减</label>
+    <label for="reverse">反转</label>
+    <label for="wild">王牌</label>
+    <label for="start">开局</label>
+    <label for="dead">死局</label>
+    <label for="max">满档</label>
+    <label for="extra">溢出</label>
+    <label for="original">原图</label>
+    <label for="large">放大面板</label>
+  </nav>
+  <section class="stage" aria-label="概念图上的面板设计对照">
+    <img src="云海高空转运站.png" alt="转运站 03 的越肩视角概念图">
+    <article class="sample up n3" aria-label="递增，3 张选项">
+      <div class="hud">
+        <div class="clock"><span class="release"><kbd>F</kbd>END</span><span class="track" style="--time:71%"></span><strong>14.2s</strong></div>
+        <div class="hand">
+          <div class="current"><div class="tile g">5<svg class="dir " aria-label="↑"><use href="#arrow"/></svg></div>
+            <div class="stats"><b>5<i>/</i>10</b><em>+0</em></div>
+          </div>
+          <span class="divider"></span>
+          <div class="opt"><div class="tile r">8</div><kbd>1</kbd></div>
+          <div class="opt"><div class="tile b">6</div><kbd>2</kbd></div>
+          <div class="opt"><div class="tile y">2</div><kbd>3</kbd></div>
+        </div>
+      </div>
+      <p class="caption"><span>01　递增</span>白色箭头紧贴当前牌，移动视线后仍能辨认方向。</p>
+    </article>
+    <article class="sample down n3" aria-label="递减，3 张选项">
+      <div class="hud">
+        <div class="clock"><span class="release"><kbd>F</kbd>END</span><span class="track" style="--time:71%"></span><strong>14.2s</strong></div>
+        <div class="hand">
+          <div class="current"><div class="tile g">5<svg class="dir south" aria-label="↓"><use href="#arrow"/></svg></div>
+            <div class="stats"><b>5<i>/</i>11</b><span>B10</span><em>+0</em></div>
+          </div>
+          <span class="divider"></span>
+          <div class="opt"><div class="tile r">8</div><kbd>1</kbd></div>
+          <div class="opt"><div class="tile b">4</div><kbd>2</kbd></div>
+          <div class="opt"><div class="tile y">2</div><kbd>3</kbd></div>
+        </div>
+      </div>
+      <p class="caption"><span>02　递减</span>同一张绿 5，方向改变。只有异色数字需要沿箭头严格相差 1，同色数字不限。</p>
+    </article>
+    <article class="sample reverse n4" aria-label="反转，4 张选项">
+      <div class="hud">
+        <div class="clock"><span class="release"><kbd>F</kbd>END</span><span class="track" style="--time:64%"></span><strong>12.8s</strong></div>
+        <div class="hand">
+          <div class="current"><div class="tile g"><svg class="icon" aria-label="反转"><use href="#rev"/></svg><svg class="dir south" aria-label="↓"><use href="#arrow"/></svg></div>
+            <div class="stats"><b>6<i>/</i>11</b><span>B10</span><em>+0</em></div>
+          </div>
+          <span class="divider"></span>
+          <div class="opt"><div class="tile b">8</div><kbd>1</kbd></div>
+          <div class="opt"><div class="tile r">7</div><kbd>2</kbd></div>
+          <div class="opt"><div class="tile g">2</div><kbd>3</kbd></div>
+          <div class="opt"><div class="tile y">9</div><kbd>4</kbd></div>
+        </div>
+      </div>
+      <p class="caption"><span>03　反转</span>彩色横向双箭头表示反转牌。白色向下箭头表示反转后的方向。当前没有数字基准，只能接同色牌或王牌。</p>
+    </article>
+    <article class="sample wild n5" aria-label="王牌，5 张选项">
+      <div class="hud">
+        <div class="clock"><span class="release"><kbd>F</kbd>END</span><span class="track" style="--time:57%"></span><strong>11.4s</strong></div>
+        <div class="hand">
+          <div class="current"><div class="tile w"><svg class="icon" aria-label="王牌"><use href="#any"/></svg><svg class="dir south" aria-label="↓"><use href="#arrow"/></svg></div>
+            <div class="stats"><b>7<i>/</i>15</b><span>B10</span><em>+0</em></div>
+          </div>
+          <span class="divider"></span>
+          <div class="opt"><div class="tile r">2</div><kbd>1</kbd></div>
+          <div class="opt"><div class="tile y">6</div><kbd>2</kbd></div>
+          <div class="opt"><div class="tile b"><svg class="icon" aria-label="反转"><use href="#rev"/></svg></div><kbd>3</kbd></div>
+          <div class="opt"><div class="tile g">9</div><kbd>4</kbd></div>
+          <div class="opt"><div class="tile r">5</div><kbd>5</kbd></div>
+        </div>
+      </div>
+      <p class="caption"><span>04　王牌</span>王牌清除颜色和数字基准，保留方向。五个位置等宽，键帽仍与牌面对齐。</p>
+    </article>
+    <article class="sample start n3" aria-label="开局，3 张选项">
+      <div class="hud">
+        <div class="clock"><span class="release"><kbd>F</kbd>0.1s</span><span class="track" style="--time:99%"></span><strong>19.8s</strong></div>
+        <div class="hand">
+          <div class="current"><div class="tile n"><svg class="icon" aria-label="空牌"><use href="#empty"/></svg><svg class="dir " aria-label="↑"><use href="#arrow"/></svg></div>
+            <div class="stats"><b>0<i>/</i>10</b><em>+0</em></div>
+          </div>
+          <span class="divider"></span>
+          <div class="opt"><div class="tile g">4</div><kbd>1</kbd></div>
+          <div class="opt"><div class="tile r">8</div><kbd>2</kbd></div>
+          <div class="opt"><div class="tile g"><svg class="icon" aria-label="反转"><use href="#rev"/></svg></div><kbd>3</kbd></div>
+        </div>
+      </div>
+      <p class="caption"><span>05　开局</span>空牌允许任意首张。F 暂时置灰，防止同一次按下立即结束会话。</p>
+    </article>
+    <article class="sample dead n3" aria-label="死局，3 张选项">
+      <div class="hud">
+        <div class="clock"><span class="release"><kbd>F</kbd>END</span><b>DEADLOCK 1.6s</b><span class="track" style="--time:41%"></span><strong>8.2s</strong></div>
+        <div class="hand">
+          <div class="current"><div class="tile g">5<svg class="dir " aria-label="↑"><use href="#arrow"/></svg></div>
+            <div class="stats"><b>7<i>/</i>10</b><em>+0</em></div>
+          </div>
+          <span class="divider"></span>
+          <div class="opt"><div class="tile r">8</div><kbd>1</kbd></div>
+          <div class="opt"><div class="tile b">3</div><kbd>2</kbd></div>
+          <div class="opt"><div class="tile y">2</div><kbd>3</kbd></div>
+        </div>
+      </div>
+      <p class="caption"><span>06　死局</span>红色边框与 DEADLOCK 同时出现。自动退出倒计时和本局剩余时间分开显示。</p>
+    </article>
+    <article class="sample max n4" aria-label="满档，4 张选项">
+      <div class="hud">
+        <div class="clock"><span class="release"><kbd>F</kbd>END</span><b>MAX</b><span class="track" style="--time:28%"></span><strong>5.6s</strong></div>
+        <div class="hand">
+          <div class="current"><div class="tile b">4<svg class="dir south" aria-label="↓"><use href="#arrow"/></svg></div>
+            <div class="stats"><b>11<i>/</i>11</b><span>B10</span><em>+0</em></div>
+          </div>
+          <span class="divider"></span>
+          <div class="opt"><div class="tile g">7</div><kbd>1</kbd></div>
+          <div class="opt"><div class="tile r">3</div><kbd>2</kbd></div>
+          <div class="opt"><div class="tile y">8</div><kbd>3</kbd></div>
+          <div class="opt"><div class="tile r"><svg class="icon" aria-label="反转"><use href="#rev"/></svg></div><kbd>4</kbd></div>
+        </div>
+      </div>
+      <p class="caption"><span>07　满档</span>刚好满档，溢出仍为零。MAX 依据实际满档状态显示。</p>
+    </article>
+    <article class="sample extra n5" aria-label="溢出，5 张选项">
+      <div class="hud">
+        <div class="clock"><span class="release"><kbd>F</kbd>END</span><b>MAX</b><span class="track" style="--time:16%"></span><strong>3.2s</strong></div>
+        <div class="hand">
+          <div class="current"><div class="tile b">4<svg class="dir south" aria-label="↓"><use href="#arrow"/></svg></div>
+            <div class="stats"><b>13<i>/</i>11</b><span>B10</span><em>+2</em></div>
+          </div>
+          <span class="divider"></span>
+          <div class="opt"><div class="tile g">7</div><kbd>1</kbd></div>
+          <div class="opt"><div class="tile r">3</div><kbd>2</kbd></div>
+          <div class="opt"><div class="tile y">8</div><kbd>3</kbd></div>
+          <div class="opt"><div class="tile r"><svg class="icon" aria-label="反转"><use href="#rev"/></svg></div><kbd>4</kbd></div>
+          <div class="opt"><div class="tile w"><svg class="icon" aria-label="王牌"><use href="#any"/></svg></div><kbd>5</kbd></div>
+        </div>
+      </div>
+      <p class="caption"><span>08　溢出</span>已接 13 张，满档上限锁定在 11，额外两张计作溢出。伤害系数保持冻结。</p>
+    </article>
+    <article class="sample original"><p class="caption"><span>原图</span>已选定的美术方向。切换其他状态可对照实际信息量下的布局。</p></article>
+  </section>
+  <aside>
+    <div><b>当前牌与白色箭头</b><p>左侧一眼读出牌值和方向。竖向箭头始终表达当前方向，横向双箭头只表示反转牌。</p></div>
+    <div><b>剩余时间与结算</b><p>顶栏按本局剩余时间缩短。F 可用后主动结束并结算。死局自动退出倒计时单独标注。</p></div>
+    <div><b>链数 / 上限　·　基础　·　溢出</b><p>当前牌下方显示链数与动态上限。上限扩展时 B 标出基础值，+ 后为溢出次数。浅色键帽只表示位置。</p></div>
+  </aside>
+  <footer><span>独立状态示例　/　固定读数，仅用于布局评审，未接入 Unity</span><a href="云海高空转运站.png">查看原始 PNG ↗</a></footer>
+</main>
+</html>

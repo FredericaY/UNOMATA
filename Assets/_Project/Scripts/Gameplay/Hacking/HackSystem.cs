@@ -170,6 +170,7 @@ namespace Unomata.Gameplay
             _sessionSettings = _settings;
             _session = _factory.Create(_settings.CreateCoreConfig());
             if (_session == null) throw new InvalidOperationException("Session factory returned no session.");
+            _model.TotalTime = _sessionSettings.TotalTime;
             _model.SessionId = Guid.NewGuid(); _model.TargetId = target; _model.RoundRevision = 0;
             _model.PresentedSession = Guid.Empty; _model.PresentedRound = -1; _model.PresentedFrame = -1;
             _model.Outcome = default; _model.ResultUntil = 0;
@@ -300,6 +301,7 @@ namespace Unomata.Gameplay
         {
             if (_session != null) { _session.OnNewRound -= OnRound; _session.OnSessionEnd -= OnEnd; }
             _session = null;
+            _model.TotalTime = 0;
         }
         protected override void OnDeinit()
         {

@@ -37,7 +37,9 @@ namespace Unomata.EditorValidation
                 {
                     if (target != null) { camera.targetTexture = originalTarget; target.Release(); Object.Destroy(target); }
                     target = new RenderTexture(size.x, size.y, 24); target.Create(); camera.targetTexture = target;
+                    camera.ResetAspect();
                     await Frames(4);
+                    Check(Mathf.Approximately(camera.aspect, (float)size.x / size.y), "camera projection matches requested aspect " + size);
                     float aspectMin = 1, aspectMax = 0;
                     for (int i = 0; i < 30; i++)
                     {
@@ -125,7 +127,10 @@ namespace Unomata.EditorValidation
             finally
             {
                 cpu.Dispose(); allocations.Dispose();
-                panel.enabled = true; camera.targetTexture = originalTarget; camera.aspect = originalAspect;
+                panel.enabled = true; camera.targetTexture = originalTarget;
+                // Assigning aspect unconditionally locks the next run to the previous Game view.
+                camera.ResetAspect();
+                if (!Mathf.Approximately(camera.aspect, originalAspect)) camera.aspect = originalAspect;
                 camera.transform.SetPositionAndRotation(initialPosition, originalRotation);
                 if (target != null) { target.Release(); Object.Destroy(target); }
                 Object.Destroy(blocker); QualitySettings.SetQualityLevel(quality, true);

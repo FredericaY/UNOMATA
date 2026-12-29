@@ -1,6 +1,8 @@
 # UNOMATA — 重启回顾
 
-> 当前进展（2026-10-04）：unity-hacking-loop原功能及追加活动目标连线均获用户最终验收；47/47项完成，十份正式规格同步并归档。下一步为最小敌人战斗与波次。见[实施记录](HACKING_LOOP.md)。下方按日期保存的盘点和历史结论不改写。
+> 2026-12-29 新版骇入面板已在 SampleScene 运行，按当前版本归档。完成 8/9 项，玩家对实战可读性的判断留到样板间复验。见[改版任务](../openspec/changes/archive/2026-12-29-redesign-hacking-panel/tasks.md)和[近期计划](TODO.md)。接下来按[美术参考](Art/README.md)制作样板间，推进小型敌人、线性关卡与关底 Boss。下方按日期保存历史盘点和验收结论。
+
+> 2026-10-04，unity-hacking-loop 原功能及追加活动目标连线均获用户最终验收，47/47 项完成，十份正式规格同步并归档。见[实施记录](HACKING_LOOP.md)。
 
 > 核对日期：2026-09-17（本地时间）。基线：`main`，本地 HEAD `b501cde`（2026-06-01）。本次未查询远端最新状态。
 > 范围：首次回顾为仓库阅读与整理。随后用户授权环境恢复，.NET/MCP 已恢复，Core 139 项测试通过；首次 Unity 运行暴露输入资产缺陷，最新状态见 [ENVIRONMENT_RECOVERY.md](ENVIRONMENT_RECOVERY.md)。下文保留首次盘点的历史观察。

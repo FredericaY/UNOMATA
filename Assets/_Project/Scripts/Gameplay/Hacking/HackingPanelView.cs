@@ -16,9 +16,9 @@ namespace Unomata.Gameplay
         [SerializeField] private GameObject _body, _candidate, _cards, _result;
         [SerializeField] private HackCardView _current;
         [SerializeField] private HackCardView[] _options;
-        [SerializeField] private TMP_Text _status, _time, _chain, _pool, _direction, _overflow, _action, _resultTitle, _resultNumbers;
-        [SerializeField] private Image _progress, _border;
-        [SerializeField] private RectTransform _baseMarker;
+        [SerializeField] private TMP_Text _time, _stats, _deadlock, _max, _action, _resultTitle, _resultNumbers, _prompt;
+        [SerializeField] private Image _progress, _track;
+        [SerializeField] private HackingPanelGraphic _plate;
         private IArchitecture _architecture;
         private HackModel _model;
         private GameplayClockModel _clock;
@@ -49,13 +49,14 @@ namespace Unomata.Gameplay
             {
                 if (_camera == null || _profile == null || !_profile.IsValid || _canvas == null || _panel == null ||
                     _body == null || _candidate == null || _cards == null || _result == null || _current == null || !_current.IsConfigured ||
-                    _options == null || _options.Length != 5 || _status == null || _time == null || _chain == null || _pool == null ||
-                    _direction == null || _overflow == null || _action == null || _resultTitle == null || _resultNumbers == null ||
-                    _progress == null || _border == null || _baseMarker == null) return false;
-                foreach (var option in _options) if (option == null || !option.IsConfigured) return false;
-                if (!HackCardView.ValidText(_status) || !HackCardView.ValidText(_time) || !HackCardView.ValidText(_chain) ||
-                    !HackCardView.ValidText(_pool) || !HackCardView.ValidText(_direction) || !HackCardView.ValidText(_overflow) ||
-                    !HackCardView.ValidText(_action) || !HackCardView.ValidText(_resultTitle) || !HackCardView.ValidText(_resultNumbers)) return false;
+                    !_current.HasDirection || !_current.gameObject.activeSelf || _options == null || _options.Length != 5 ||
+                    !HackCardView.ValidText(_time) || !HackCardView.ValidText(_stats) || !HackCardView.ValidText(_prompt) ||
+                    !HackCardView.ValidText(_deadlock) || !HackCardView.ValidText(_max) || !HackCardView.ValidText(_action) ||
+                    !HackCardView.ValidText(_resultTitle) || !HackCardView.ValidText(_resultNumbers) ||
+                    !HackCardView.ValidGraphic(_progress) || !HackCardView.ValidGraphic(_track) ||
+                    !HackCardView.ValidGraphic(_plate)) return false;
+                foreach (var option in _options)
+                    if (option == null || option.HasDirection || !option.IsConfigured) return false;
                 return true;
             }
         }
@@ -82,71 +83,102 @@ namespace Unomata.Gameplay
         {
             if (!IsConfigured)
             {
-                if (_canvas != null) _canvas.enabled = false;
-                if (!_reported) Debug.LogWarning("[HackingPanel] Missing camera, profile or required card graphics.", this);
-                _reported = true; return;
+                HideIncomplete("Missing camera, profile, direction, card or required UI graphic.");
+                return;
             }
             if (!ContextAlive) Bind();
             if (_model.HostId == Guid.Empty) { _canvas.enabled = false; return; }
             if (GameplayGate.IsBlocked(_clock, _pause, Time.frameCount)) return;
-            bool result = !_model.IsActive && _model.Outcome.SessionId != Guid.Empty && _clock.Time < _model.ResultUntil;
-            bool show = _model.IsActive || result || _model.CandidateId != Guid.Empty;
-            _canvas.enabled = show;
-            if (!show) return;
+            bool active = _model.IsActive;
+            bool result = !active && _model.Outcome.SessionId != Guid.Empty && _clock.Time < _model.ResultUntil;
+            if (!active && !result && _model.CandidateId == Guid.Empty) { _canvas.enabled = false; return; }
+            if (active && (_model.TotalTime <= 0 || _model.Options.Count < 3 || _model.Options.Count > _options.Length))
+            {
+                HideIncomplete("Invalid session duration or option count.");
+                return;
+            }
+
             _canvas.worldCamera = _camera;
-            _body.SetActive(_model.IsActive || result);
-            _candidate.SetActive(!_model.IsActive && !result);
-            _cards.SetActive(_model.IsActive); _result.SetActive(result);
+            _body.SetActive(active || result);
+            _candidate.SetActive(!active && !result);
+            _cards.SetActive(active);
+            _result.SetActive(result);
+            bool changed = _lastRevision != _model.ViewRevision;
+            if (changed && active) RenderRound();
+            if (changed && result) RenderResult();
+            if (active) RenderTimers();
             UpdatePose(_clock.Delta);
-            if (_lastRevision != _model.ViewRevision)
-            {
-                _lastRevision = _model.ViewRevision; RenderRound();
-                if (_model.IsActive)
-                    _architecture.SendCommand(new AcknowledgeHackPresentationCommand(_model.Context, _model.SessionId, _model.RoundRevision, Time.frameCount));
-            }
-            if (_model.IsActive)
-            {
-                _time.SetText("{0:0.0}s", _model.TimeRemaining);
-                if (_model.IsDeadlock) _status.SetText("DEADLOCK  /  {0:0.0}s", _model.DeadlockRemaining);
-                else _status.text = _model.IsMaxReached ? "MAX LOCKED" : "LINK ACTIVE";
-                if (_model.FGuardRemaining > 0) _action.SetText("F  READY IN {0:0.0}s", _model.FGuardRemaining);
-                else _action.text = "F  RELEASE";
-            }
-            else if (result)
-            {
-                _status.text = "LINK SUMMARY"; _time.text = ""; _action.text = "F  NEW TARGET";
-                _resultTitle.text = EndLabel(_model.Outcome.Kind);
-                if (_model.Outcome.Applied)
-                    _resultNumbers.SetText("H {0:0.00}   /   OVERFLOW +{1}", _model.Outcome.Factor, _model.Outcome.OverflowCount);
-                else _resultNumbers.SetText("NO TARGET EFFECT   /   OVERFLOW +{0}", _model.Outcome.OverflowCount);
-            }
+            _canvas.enabled = true;
+            if (!changed) return;
+            _lastRevision = _model.ViewRevision;
+            if (active)
+                _architecture.SendCommand(new AcknowledgeHackPresentationCommand(_model.Context, _model.SessionId, _model.RoundRevision, Time.frameCount));
+        }
+
+        private void HideIncomplete(string reason)
+        {
+            if (_canvas != null) _canvas.enabled = false;
+            _lastRevision = -1;
+            if (ContextAlive && _model.IsActive && _model.PresentedSession == _model.SessionId)
+                _architecture.SendCommand(new ClearHackPresentationCommand(_model.Context, _model.SessionId));
+            if (!_reported) Debug.LogWarning("[HackingPanel] " + reason, this);
+            _reported = true;
         }
 
         private void RenderRound()
         {
-            _current.Render(_model.CurrentCard, 0);
             int count = _model.Options.Count;
-            float width = count > 0 ? Mathf.Min(180, (632 - (count - 1) * 12) / count) : 0;
-            float total = count * width + Mathf.Max(0, count - 1) * 12;
+            float width = count == 3 ? 900 : count == 4 ? 960 : 1032;
+            _panel.sizeDelta = new Vector2(width, 324);
+            _current.Render(_model.CurrentCard, 0, _model.Direction);
+            const float left = 336, right = 44, gap = 22;
+            float tile = (width - left - right - (count - 1) * gap) / count;
             for (int i = 0; i < _options.Length; i++)
             {
-                bool active = i < count; _options[i].gameObject.SetActive(active);
-                if (!active) continue;
-                _options[i].Render(_model.Options[i], i + 1);
-                var rect = (RectTransform)_options[i].transform;
-                rect.sizeDelta = new Vector2(width, 198);
-                rect.anchoredPosition = new Vector2(114 - total * .5f + width * .5f + i * (width + 12), 0);
+                var option = _options[i];
+                option.gameObject.SetActive(i < count);
+                if (i >= count) continue;
+                var rect = (RectTransform)option.transform;
+                rect.sizeDelta = new Vector2(tile, rect.sizeDelta.y);
+                rect.anchoredPosition = new Vector2(left + tile * .5f + i * (tile + gap), 0);
+                option.Render(_model.Options[i], i + 1);
             }
-            _chain.SetText("CHAIN {0}", _model.ChainCount);
-            _pool.SetText("BASE {0} / MAX {1}", _model.BasePot, _model.MaxPot);
-            _direction.text = _model.Direction == Unomata.Core.ChainDirection.Ascending ? "ASC +1" : "DESC -1";
-            _overflow.SetText("OVERFLOW +{0}", _model.OverflowCount);
-            float progress = _model.MaxPot > 0 ? Mathf.Clamp01((float)_model.ChainCount / _model.MaxPot) : 0;
-            _progress.rectTransform.anchorMax = new Vector2(progress, 1);
-            float baseline = _model.MaxPot > 0 ? Mathf.Clamp01((float)_model.BasePot / _model.MaxPot) : 1;
-            _baseMarker.anchorMin = _baseMarker.anchorMax = new Vector2(baseline, .5f);
-            Color color = _model.IsDeadlock ? _profile.Deadlock : _model.IsMaxReached ? _profile.MaxReached : _profile.Accent;
-            _border.color = color; _progress.color = color;
+
+            bool expanded = _model.BasePot != _model.MaxPot;
+            _stats.SetText(expanded ? "{0}/{1} <color=#B6C9D3>B{2}</color> <color=#48EFA4>+{3}</color>" :
+                "{0}/{1} <color=#48EFA4>+{3}</color>", _model.ChainCount, _model.MaxPot, _model.BasePot, _model.OverflowCount);
+            _max.text = _model.IsMaxReached ? "MAX" : "";
+            float start = _model.IsMaxReached ? 235 : 156;
+            _deadlock.rectTransform.anchoredPosition = new Vector2(start, _deadlock.rectTransform.anchoredPosition.y);
+            _track.rectTransform.offsetMin = new Vector2(start + (_model.IsDeadlock ? 267 : 0), _track.rectTransform.offsetMin.y);
+            _progress.color = _model.IsDeadlock ? _profile.Deadlock : HackingPanelGraphic.Ink(Unomata.Core.CardColor.Green);
+            DrawPlate(_model.IsDeadlock ? _profile.Deadlock : _model.IsMaxReached ? _profile.MaxReached : _profile.Accent);
+        }
+
+        private void DrawPlate(Color edge) =>
+            _plate.Draw(HackingPanelGraphic.Shape.Panel, new Color32(15, 33, 41, 255), edge);
+
+        private void RenderTimers()
+        {
+            _time.SetText("{0:0.0}s", _model.TimeRemaining);
+            _progress.rectTransform.anchorMax = new Vector2(Mathf.Clamp01(_model.TimeRemaining / _model.TotalTime), 1);
+            if (_model.IsDeadlock) _deadlock.SetText("DEADLOCK {0:0.0}s", _model.DeadlockRemaining);
+            else _deadlock.text = "";
+            bool guarded = _model.FGuardRemaining > 0;
+            _action.color = guarded ? new Color32(152, 166, 175, 255) : new Color32(218, 234, 239, 255);
+            if (guarded) _action.SetText("{0:0.0}s", Mathf.Max(.1f, _model.FGuardRemaining));
+            else _action.text = "END";
+        }
+
+        private void RenderResult()
+        {
+            var outcome = _model.Outcome;
+            DrawPlate(outcome.Applied ? _profile.Accent : _profile.Deadlock);
+            _resultTitle.text = EndLabel(outcome.Kind);
+            if (outcome.Applied)
+                _resultNumbers.SetText("H {0:0.00}   /   OVERFLOW +{1}", outcome.Factor, outcome.OverflowCount);
+            else
+                _resultNumbers.SetText("NO TARGET EFFECT   /   OVERFLOW +{0}", outcome.OverflowCount);
         }
 
         private void UpdatePose(float delta)
@@ -166,10 +198,12 @@ namespace Unomata.Gameplay
             var target = _camera.ViewportToWorldPoint(new Vector3(viewport.x, viewport.y, distance));
             var localOffset = Quaternion.Inverse(desired) * (target - cameraTransform.position);
             _panel.SetPositionAndRotation(cameraTransform.position + _visualRotation * localOffset, _visualRotation);
-            float height = Mathf.Min(_profile.HeightFraction, .41f * _camera.aspect / (900f / 360f));
+            var size = _panel.rect.size;
+            float widthFraction = Mathf.Min(.41f, .3575f * size.x / 900f);
+            float height = Mathf.Min(_profile.HeightFraction, widthFraction * _camera.aspect * size.y / size.x);
             float worldHeight = _camera.orthographic ? 2 * _camera.orthographicSize :
                 2 * distance * Mathf.Tan(_camera.fieldOfView * .5f * Mathf.Deg2Rad);
-            _panel.localScale = Vector3.one * (worldHeight * height / 360);
+            _panel.localScale = Vector3.one * (worldHeight * height / size.y);
             _panel.GetWorldCorners(_corners);
             float minX = 1, maxX = 0, minY = 1, maxY = 0;
             foreach (var corner in _corners)

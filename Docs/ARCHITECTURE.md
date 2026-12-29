@@ -9,7 +9,7 @@
 | 独立 Core | `CardChainCore/src/Unomata.Core/` | 同源 net8.0/netstandard2.1 纯 C#；完整 HackSession/只读结果；tests/console 为 net8.0 |
 | Unity Gameplay | `Assets/_Project/Scripts/Gameplay/` | GameApp、Player、Commands、Events、Audio、Shooting、Enemy 与 Wave 骨架 |
 | Unity Core 库 | `Assets/_Project/Plugins/Unomata.Core/` | 同源生成 DLL/来源清单已实际导入并通过 Editor 验收；无源码副本 |
-| Unity 骇入 UI / Linking | `Assets/_Project/Scripts/Gameplay/Hacking/`、`Pause/` | HackSystem唯一Core宿主、只读投影、世界面板、独立暂停时钟与引擎适配；已验收归档 |
+| Unity 骇入 UI / Linking | `Assets/_Project/Scripts/Gameplay/Hacking/`、`Pause/` | HackSystem 唯一 Core 宿主、只读投影、世界面板、独立暂停时钟与引擎适配。首版与面板改版均已归档，改版实机可读性留到样板间复验 |
 | 原型场景 | `Assets/_Project/Scenes/SampleScene.unity` | 当前角色、机甲射击、骇入面板/连线与全局暂停原型；范围内均已验收归档 |
 | 隔离资产验证 | `Assets/_Project/Scenes/Sandbox/` | Audio、BT、MechPack、SciFiArena、SciFiEffects、Shooting |
 
@@ -54,7 +54,8 @@ PlayerMotor 位移/身体朝向 → PlayerAimPresentation.LateUpdate (500)
       → IShotWorldQuery → EnemySystem（HP/减免/增伤/死亡）
       → ShotFiredEvent / EnemyDamagedEvent / EnemyDiedEvent → VFX / 简单提示
       → AudioSystem.Play → SoundPlayedEvent → CombatAudioView（24 声部）
-  → HackingPanelView (650) → 读取投影 / 有限惯性 / 确认显示轮次
+  → HackingPanelView (650) → 读取时间与轮次投影 / 有限惯性 / 完整呈现后确认轮次
+    → HackCardView / HackingPanelGraphic → 按投影显示牌值、方向和键帽
   → AudioBridge (750) → Command / AudioSystem / Event → 原两个 AudioSource
   → PauseBackgroundView (900) / URP Feature → 一次捕获、等尺寸双轴模糊、Overlay
   → MagicaCloth AfterLateUpdate
@@ -126,7 +127,7 @@ Core.HackSession 原生事件 → Linking → Unity 业务命令与表现事件
 
 ## 已知架构债与下一步
 
-瞄准/输入和Build Settings恢复历史见[PROJECT_REVIEW.md](PROJECT_REVIEW.md)。H冻结、溢出计数与F复用已接入；库存/回血/惩罚、AI/波次和完整重开流程留后续。当前实现与验收边界见[INTERFACE.md](INTERFACE.md)及[TODO.md](TODO.md)。
+瞄准/输入和 Build Settings 恢复历史见[PROJECT_REVIEW.md](PROJECT_REVIEW.md)。H 冻结、溢出计数与 F 复用已接入。库存、回血、惩罚、敌人 AI 和完整重开流程仍待实现。Wave 目前仅有骨架，线性关卡是否复用它待设计。当前实现与验收边界见[INTERFACE.md](INTERFACE.md)及[TODO.md](TODO.md)。
 
 ## Audio 场景清理补充（2026-09-18）
 

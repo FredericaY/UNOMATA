@@ -99,7 +99,11 @@ manifest 配置了名为 Unity China 的 scoped registry：`https://packages.uni
 - ⏳ **待迁移-`<change-name>`**：包刚导入 Asset 根目录或临时位置，等待指定 change 完成二层目录归位 + 副作用清理
 - ⏳ **待选型**：尚未挑选具体资产包，规划阶段占位条目
 
-### 当前骇入与暂停UI资源（2026-10-04，已验收归档）
+### 骇入面板改版（2026-12-29，已归档）
+
+`Assets/_Project/Prefabs/UI/HackingPanel.prefab` 保留原 GUID。项目自制 `HackingPanelGraphic` 通过 UGUI 和 CanvasRenderer 绘制切角底板、箭头与特殊牌，复用项目 HologramPanel、HologramText 材质及原 TMP 字体。未引入外部图集、字体、包或授权变化。
+
+### 首版骇入与暂停 UI 资源（2026-10-04，已验收归档）
 
 新增`Assets/_Project/Editor/MagicaClothReloadBridge.cs`只适配固定2.18.1的Editor热重载。实例重建使用公开Initialize/BuildAndRun；四个未公开的管理器生命周期/编译入口集中反射并校验版本和签名。Play期间暂时接管编译回调、重载前释放原生数据并移除旧PlayerLoop、重建完成后恢复原引擎值与组件状态，退出归还订阅；编译失败则恢复并停止该次Play。供应商源码未变，升级布料包前须复验包装，不能把此Editor实现计为Player/IL2CPP交付。
 
