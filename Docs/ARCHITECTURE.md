@@ -9,7 +9,7 @@
 | 独立 Core | `CardChainCore/src/Unomata.Core/` | 同源 net8.0/netstandard2.1 纯 C#；完整 HackSession/只读结果；tests/console 为 net8.0 |
 | Unity Gameplay | `Assets/_Project/Scripts/Gameplay/` | GameApp、Player、Commands、Events、Audio、Shooting、Enemy 与 Wave 骨架 |
 | Unity Core 库 | `Assets/_Project/Plugins/Unomata.Core/` | 同源生成 DLL/来源清单已实际导入并通过 Editor 验收；无源码副本 |
-| Unity 骇入 UI / Linking | `Assets/_Project/Scripts/Gameplay/Hacking/`、`Pause/` | HackSystem 唯一 Core 宿主、只读投影、世界面板、独立暂停时钟与引擎适配。首版与面板改版均已归档，改版实机可读性留到样板间复验 |
+| Unity 骇入 UI / Linking | `Assets/_Project/Scripts/Gameplay/Hacking/`、`Pause/` | HackSystem 唯一 Core 宿主、只读投影、世界面板、独立暂停时钟与引擎适配。首版与面板改版均已验收归档 |
 | 原型场景 | `Assets/_Project/Scenes/SampleScene.unity` | 当前角色、机甲射击、骇入面板/连线与全局暂停原型；范围内均已验收归档 |
 | 隔离资产验证 | `Assets/_Project/Scenes/Sandbox/` | Audio、BT、MechPack、SciFiArena、SciFiEffects、Shooting |
 

@@ -7,7 +7,7 @@
 | [PROJECT_REVIEW.md](PROJECT_REVIEW.md) | 2026-09-17 实现盘点、搁置原因、证据与缺口 |
 | [TODO.md](TODO.md) | 当前优先级、恢复门槛与下一步 |
 | [美术参考](Art/README.md) | 已选定的云海高空转运站原图、环境与骇入界面的视觉约定 |
-| [骇入面板改版](../openspec/changes/archive/2026-12-29-redesign-hacking-panel/design.md) | 当前牌方向、计时与收益分区、预制体升级及实测记录。玩家可读性确认留到样板间 |
+| [骇入面板改版](../openspec/changes/archive/2026-12-29-redesign-hacking-panel/design.md) | 当前牌方向、计时与收益分区、预制体升级及实测记录。[最终验收结论](PROJECT_REVIEW.md) |
 | [DEVELOPMENT_SETUP.md](DEVELOPMENT_SETUP.md) | 环境、工具入口与验证命令 |
 | [ENVIRONMENT_RECOVERY.md](ENVIRONMENT_RECOVERY.md) | SDK/MCP 恢复、139 项测试与首次 Play Mode 的实际缺陷 |
 | [ENEMY_PRESENTATION.md](ENEMY_PRESENTATION.md) | 机甲模型/动画/状态 UI、生命周期与本次运行验收边界 |

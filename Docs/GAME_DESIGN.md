@@ -511,7 +511,7 @@ SolvableRate = 0.5 + 0.45 × SyncRate     // 线性映射
 - 显示时间、链数、方向、BasePot/MaxPot、满档/溢出/死局和结束原因/H结果。短暂结果展示可被新会话替换。
 - 首版使用已有 UGUI/TMP 及项目资源。布局、字形、配色、死区和阻尼的历史验收见[实施记录](HACKING_LOOP.md)。
 
-### 可读性与风格（2026-12-29 改版，样板间补验）
+### 可读性与风格（2026-12-29 改版，已验收归档）
 
 [新版设计稿](Art/HackingPanel.html)沿用[转运站概念图](Art/README.md)的深色切角面板和细青边。玩家躲避后看回当前牌时，首先要读到牌值和方向。具体要求见[骇入 UI 规格](../openspec/specs/hacking-ui/spec.md)。
 
