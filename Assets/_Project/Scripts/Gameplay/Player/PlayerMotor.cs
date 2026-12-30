@@ -82,12 +82,30 @@ namespace Unomata.Gameplay
             _model = _architecture.GetModel<PlayerInputModel>();
             _clock = _architecture.GetModel<GameplayClockModel>();
             _pause = _architecture.GetModel<GamePauseModel>();
-            OrbitYaw = _cameraRoot.eulerAngles.y;
-            OrbitPitch = Mathf.DeltaAngle(0, _cameraRoot.eulerAngles.x);
+            _spawnPitch = Mathf.DeltaAngle(0, _cameraRoot.eulerAngles.x);
+            _spawnYaw = _cameraRoot.eulerAngles.y;
+            ResetMotion();
+            _started = true;
+        }
+
+        private float _spawnYaw, _spawnPitch;
+        private void OnEnable()
+        {
+            if (_started && _architecture?.GetModel<CombatRoundModel>()?.State == RoundState.Playing)
+                ResetMotion();
+        }
+
+        private void ResetMotion()
+        {
+            OrbitYaw = _spawnYaw;
+            OrbitPitch = _spawnPitch;
+            _cameraRoot.rotation = Quaternion.Euler(OrbitPitch, OrbitYaw, 0);
+            _rotationVelocity = _verticalVelocity = _entryElapsed = 0;
+            _grounded = _wasOnGround = true;
+            JumpTriggered = false;
             _moveYaw = transform.eulerAngles.y;
             _jumpTimer = _jumpTimeout;
             _fallTimer = _fallTimeout;
-            _started = true;
         }
 
         private void Update()

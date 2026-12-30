@@ -4,7 +4,7 @@
 
 > 2026-12-29 骇入面板验收更正。用户确认当前版本没有问题，同意保留并归档。[归档任务](../openspec/changes/archive/2026-12-29-redesign-hacking-panel/tasks.md)中“用户对当前效果仍有保留”是对用户原意的误读。第 3.2 项按用户对整体效果的确认收尾，未另行提供各场景的逐项实机记录。[原始运行记录](../openspec/changes/archive/2026-12-29-redesign-hacking-panel/design.md)保持不变。
 
-下一步讨论小型敌人，再结合战斗验证样板间中的读牌、遮挡和走位，见[近期计划](TODO.md)。下方按日期保存历史盘点和验收结论。
+2026-12-30 [Defender 单局实验](DefenderRound.md)已在独立副本接通双向战斗和胜负重试。经两轮反馈修正机甲贴地与步态、柜角绕行与蓄力判定，用户确认当前版本通过验收。[11 项任务](../openspec/changes/archive/2026-12-30-defender-combat-round/tasks.md)已完成并归档，四份主规格已同步。接下来分化两种普通机，正式关卡另建，关底 Boss 后续讨论。见[近期计划](TODO.md)。下方按日期保存历史盘点和验收结论。
 
 > 2026-10-04，unity-hacking-loop 原功能及追加活动目标连线均获用户最终验收，47/47 项完成，十份正式规格同步并归档。见[实施记录](HACKING_LOOP.md)。
 

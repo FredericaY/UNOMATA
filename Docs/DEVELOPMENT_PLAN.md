@@ -1,6 +1,6 @@
 # 开发阶段规划
 
-> 2026-12-29 [云海高空转运站](Art/README.md)首批模块已完成。接下来讨论一种小型敌人，结合战斗完善样板间，再推进线性关卡、大型关底 Boss 和平衡打磨。原阶段编号用于追踪各模块，实际开发顺序见[近期计划](TODO.md)。无限波次暂缓。
+> 2026-12-30 [单台 Defender 实验](DefenderRound.md)已通过试玩验收并[归档](../openspec/changes/archive/2026-12-30-defender-combat-round/tasks.md)。下一步分别制作重型安保机和敏捷猎杀机，再测试混编，另建线性关卡。关底一位 Boss，设计留待讨论。原阶段编号用于追踪各模块，实际开发顺序见[近期计划](TODO.md)。无限波次暂缓。
 > A/B 沿用历史工作流编号（A=Core，B=Unity），不假定当前仍有原定人员分工。
 
 ## 阶段与现状
@@ -9,7 +9,7 @@
 |---|---|---|
 | Phase 0 环境与资产 | 工程、框架、资产与基础验证入口可用 | 工具环境已恢复；输入修复与场景验证通过，恢复阶段已获用户整体确认 |
 | Phase 1 Core | Console 可完整运行一次骇入，规则/事件/结束路径有测试 | A1–A7 已实现并通过独立自动验收；[complete-cardchain-session](../openspec/changes/archive/2026-09-19-complete-cardchain-session/proposal.md) 三份主规格已同步，28/28任务完成并归档 |
-| Phase 2 Unity TPS | 玩家与敌人可以相互攻击，战败可重试 | 移动、瞄准、射击、敌人受击与表现已验收。小型敌人攻击、玩家受伤反馈和重试待实现 |
+| Phase 2 Unity TPS | 玩家与敌人可以相互攻击，战败可重试 | 已验收移动、瞄准、射击和敌人表现。单机甲实验场已验收蓄力直射、柜角换位、玩家受伤、死亡和胜负重试 |
 | Phase 3 副线 UI | 移动射击中能迅速辨认当前牌、方向和选项 | 首版数字键、3–5 选项、世界面板及目标连线已验收。新版方向箭头及计时、收益分区已获用户认可并归档 |
 | Phase 4 双线联动 | Core 接入 Unity，骇入结果正确作用于目标 | 同源DLL已验收；HackSystem/Linking、目标H期限及暂停已验收；资源系统未实现 |
 | 样板间与关卡 | 用工业物流设施体现高空转运站的功能，再串联遭遇、重试和关底战 | [首批五件与独立试景](Art/Freight03.md)试玩反馈良好，已归档并同步[主规格](../openspec/specs/freight-transfer-kit/spec.md)。正式样板间与完整关卡待制作 |
@@ -46,7 +46,7 @@ A1–A7 已实现；[complete-cardchain-session](../openspec/changes/archive/202
 | B1c.1 / B1c.2 | 脚步落地音与 Audio QFramework | 已先于 B1b.4 归档，不再作为其未来下游 |
 | B2a / B2b + B3a 受击部分 | 瞄准射击、胶囊伤害结算与素材反馈 | unity-shooting-damage-loop 已通过自动验证与用户最终验收，33/33 完成；5 份正式规格已同步，2026-09-19 归档 |
 | B3a 资产与表现部分 | 敌人模型、骨架、动画和简单 UI | [unity-enemy-presentation](../openspec/changes/archive/2026-09-19-unity-enemy-presentation/proposal.md) 已实现 mech_defender、三态动画及头顶 UI，自动验证及用户验收全部通过，含 TMP 整理 29/29 项完成并归档 |
-| B3b / B3c | 原规划的敌人 AI、波次 | 敌人攻击移入小型敌人阶段。WaveSystem 仅有空方法，暂不扩展无限波次 |
+| B3b / B3c | 原规划的敌人 AI、波次 | Defender 单机原型已使用 Behavior Designer。WaveSystem 仅有空方法，暂不扩展无限波次 |
 | B4 | 骇入目标检测/触发 | 当前相机/25m/存活身份检测、StartHackCommand正式路由已实现并验收归档 |
 
 最小战斗推进时先定义可独立使用的受击契约，再让射击和敌人接入，避免旧清单中 B2a/B3a 互相依赖的表述。HP、减免和死亡规则归 System/Model；Controller 承接碰撞与场景表现。保留 Raycast 射击、Behavior Designer AI 等原设计方向，具体实施通过新 change 明确，不照搬旧伪代码。
@@ -71,7 +71,7 @@ A1–A7 已实现；[complete-cardchain-session](../openspec/changes/archive/202
 
 ## 线性关卡与关底战（规划）
 
-小型敌人能形成威胁后，先用一关验证路线、遭遇、失败重试和临时终点。建议搭建时试出关底战所需的视线、掩体和跳跃空间，再设计并接入大型 Boss，复验从开场到通关的完整流程。具体招式与关卡布局待定。
+03 号货运廊及其战斗副本只做素材展示和敌人开发实验，不并入最终关卡。两种普通敌人分别验证后，另建关卡测试路线、混编遭遇、失败重试和临时终点。关底 Boss 设计另议。
 
 ## Phase 5–6 — 平衡、打磨与研究
 

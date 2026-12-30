@@ -4,12 +4,21 @@ namespace Unomata.Gameplay
 {
     public enum EnemyPresentationState { Hidden, Idle, Hit, Death }
 
-    [DisallowMultipleComponent]
+    [DefaultExecutionOrder(630), DisallowMultipleComponent]
     public sealed class EnemyPresentationView : MonoBehaviour
     {
         [SerializeField] private EnemyController _enemy;
         [SerializeField] private EnemyPresentationProfile _profile;
         [SerializeField] private Animator _animator;
+        [SerializeField] private CombatRoundController _combat;
+        private CombatRoundModel _round;
+        private int _motion;
+        private int _recoilFrame;
+        private static readonly int WalkHash = Animator.StringToHash("Base Layer.Walk");
+        private static readonly int RunHash = Animator.StringToHash("Base Layer.Run");
+        private static readonly int FireHash = Animator.StringToHash("Base Layer.Fire");
+        private static readonly int ChargeHash = Animator.StringToHash("Base Layer.Charge");
+        private static readonly int RecoilHash = Animator.StringToHash("Recoil.Hit");
         [SerializeField] private Renderer[] _renderers;
         private EnemyViewBinding _binding;
         private GameplayClockModel _clock;
@@ -26,6 +35,7 @@ namespace Unomata.Gameplay
         private void OnEnable()
         {
             _clock = GameApp.Interface.GetModel<GameplayClockModel>();
+            if (_combat != null) _round = GameApp.Interface.GetModel<CombatRoundModel>();
             _pause = GameApp.Interface.GetModel<GamePauseModel>();
             _reported = false;
             string error = null;
@@ -55,7 +65,9 @@ namespace Unomata.Gameplay
                 _animator.applyRootMotion = false;
                 _animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
                 _animator.Rebind();
+                if (_combat != null) _animator.SetLayerWeight(1, 0);
                 _animator.Play(IdleHash, 0, 0);
+                _motion = IdleHash;
                 _animator.Update(0);
             }
         }
@@ -65,7 +77,13 @@ namespace Unomata.Gameplay
                 State != EnemyPresentationState.Idle) return;
             State = EnemyPresentationState.Hit;
             _deadline = Time.time + _profile.HitTimeout;
-            _animator.CrossFadeInFixedTime(HitHash, _profile.TransitionSeconds, 0, 0);
+            if (_combat != null)
+            {
+                _recoilFrame = Time.frameCount;
+                _animator.SetLayerWeight(1, 1);
+                _animator.Play(RecoilHash, 1, 0);
+            }
+            else _animator.CrossFadeInFixedTime(HitHash, _profile.TransitionSeconds, 0, 0);
             HitPlayCount++;
         }
         private void Died(EnemyDamageResult fact)
@@ -74,6 +92,7 @@ namespace Unomata.Gameplay
             if (!_valid || !_profile.Animated) { Hide(); return; }
             State = EnemyPresentationState.Death;
             _deadline = Time.time + _profile.DeathTimeout;
+            if (_combat != null) _animator.SetLayerWeight(1, 0);
             _animator.CrossFadeInFixedTime(DeathHash, _profile.TransitionSeconds, 0, 0);
             DeathPlayCount++;
         }
@@ -82,17 +101,33 @@ namespace Unomata.Gameplay
             if (_binding != null && !_binding.IsContextAlive)
             { _binding.Dispose(); _binding = null; Hide(); return; }
             if (GameplayGate.IsBlocked(_clock, _pause, Time.frameCount)) return;
+            if (_combat != null && _round.Enemy == _enemy.Id &&
+                (State == EnemyPresentationState.Idle || State == EnemyPresentationState.Hit))
+            {
+                var phase = _round.Phase;
+                int motion = _round.State != RoundState.Playing ? IdleHash :
+                    phase == DefenderPhase.Fire ? FireHash :
+                    phase == DefenderPhase.Track || phase == DefenderPhase.Lock ? ChargeHash :
+                    _combat.TravelSpeed <= 0 ? IdleHash : phase == DefenderPhase.Search ? RunHash : WalkHash;
+                if (motion != _motion) _animator.CrossFadeInFixedTime(motion, _profile.TransitionSeconds, 0, 0);
+                _motion = motion;
+            }
             if (State != EnemyPresentationState.Hit && State != EnemyPresentationState.Death) return;
-            int hash = State == EnemyPresentationState.Hit ? HitHash : DeathHash;
+            int layer = State == EnemyPresentationState.Hit && _combat != null ? 1 : 0;
+            // 命中发生在 LateUpdate，等 Animator 真正采样新一轮后再判断结束。
+            if (layer == 1 && Time.frameCount <= _recoilFrame + 1) return;
+            int hash = layer == 1 ? RecoilHash : State == EnemyPresentationState.Hit ? HitHash : DeathHash;
             bool finished = _animator != null && _animator.isActiveAndEnabled &&
-                !_animator.IsInTransition(0) && _animator.GetCurrentAnimatorStateInfo(0).fullPathHash == hash &&
-                _animator.GetCurrentAnimatorStateInfo(0).normalizedTime >= 1;
+                !_animator.IsInTransition(layer) && _animator.GetCurrentAnimatorStateInfo(layer).fullPathHash == hash &&
+                _animator.GetCurrentAnimatorStateInfo(layer).normalizedTime >= 1;
             if (!finished && Time.time < _deadline) return;
             if (!finished) Report("Animation did not finish; applying finite presentation fallback.");
             if (State == EnemyPresentationState.Death) Hide();
             else
             {
                 State = EnemyPresentationState.Idle;
+                if (layer == 1) { _animator.SetLayerWeight(1, 0); return; }
+                _motion = IdleHash;
                 if (_animator != null && _animator.isActiveAndEnabled)
                     _animator.CrossFadeInFixedTime(IdleHash, _profile.TransitionSeconds, 0, 0);
             }

@@ -13,6 +13,7 @@
 | 原型场景 | `Assets/_Project/Scenes/SampleScene.unity` | 当前角色、机甲射击、骇入面板/连线与全局暂停原型；范围内均已验收归档 |
 | 隔离资产验证 | `Assets/_Project/Scenes/Sandbox/` | Audio、BT、MechPack、SciFiArena、SciFiEffects、Shooting |
 | 03 号货运廊 | `Assets/_Project/Scenes/Sandbox/Freight03.unity` | 独立试景复用玩家与单个 Defender。Freight03Setup 和 Freight03Run 仅供编辑器组装与验证，场景使用静态模型、URP 材质和实体碰撞，玩法状态仍由既有系统管理 |
+| 战斗实验场 | `Assets/_Project/Scenes/Sandbox/DefenderRound.unity` | 只在此副本启用单局、导航、预警、玩家倒地与重试 |
 
 环境版本见 [DEPENDENCIES.md](DEPENDENCIES.md)；项目没有来自 VG2 的 GameArchitecture 或 ShutdownIfInitialized API，不可直接复制其业务生命周期约定。
 
@@ -22,12 +23,13 @@
 
 | 层 | 已注册 / 已存在 | 实现边界 |
 |---|---|---|
-| Model | PlayerModel、PlayerInputModel、WaveModel、AudioModel、AimModel、EnemyModel、ShootingModel、GamePauseModel、GameplayClockModel、HackModel | 值状态、输入epoch、暂停原因、游戏时间、卡牌只读投影、目标H期限/版本；不持有Core会话或场景对象 |
+| Model | PlayerModel、PlayerInputModel、WaveModel、AudioModel、AimModel、EnemyModel、ShootingModel、GamePauseModel、GameplayClockModel、HackModel、CombatRoundModel | 值状态、输入epoch、暂停原因、游戏时间、卡牌只读投影、目标H期限/版本；不持有Core会话或场景对象 |
 | Utility | IAimWorldQuery、IShotWorldQuery、IHackTargetWorldQuery、IHackSessionFactory | 三条独立物理查询；CoreHackSessionFactory创建正式公开Core会话，Editor验收可注入公开回放 |
-| System | PlayerSystem、WaveSystem、AudioSystem、IAimSystem、EnemySystem、ShootingSystem、GamePauseSystem、GameplayClockSystem、HackSystem、GameplayRuntimeSystem | Enemy/Audio先于Shooting；Pause/Clock/Enemy先于Hack，GameplayRuntime最后协调期限与会话推进 |
+| System | PlayerSystem、WaveSystem、AudioSystem、IAimSystem、EnemySystem、ShootingSystem、GamePauseSystem、GameplayClockSystem、HackSystem、GameplayRuntimeSystem、CombatRoundSystem | Enemy/Audio先于Shooting；Pause/Clock/Enemy先于Hack，GameplayRuntime协调期限与会话推进 |
 | Command | SetMove/Jump/Sprint/FireInput、SetAimState、PlayFootstep、PlayLand | 输入与音频入口；ResetPlayerInputCommand 统一清理业务输入 |
-| 骇入/暂停 Command | StartHack、SelectCard、Configure/Process/EndHacking、Acknowledge/ClearHackPresentation、Begin/Tick/EndGameplay、SetPauseReason、ToggleManualPause | 一次性意图、正式宿主和暂停入口；Heal、DamagePlayer仍为骨架 |
-| 表现/适配 | PlayerController、SAInputAdapter、PlayerMotor、PlayerAimPresentation、AudioBridge、ShootingController、EnemyController、EnemyPresentationView、EnemyStatusView、ShootingFeedbackView、CombatAudioView | 输入/运动/姿态、射击驱动、碰撞注册、效果及独立战斗声音；表现不持有 HP 或重复伤害 |
+| 骇入/暂停 Command | StartHack、SelectCard、Configure/Process/EndHacking、Acknowledge/ClearHackPresentation、Begin/Tick/EndGameplay、SetPauseReason、ToggleManualPause | 一次性意图、正式宿主和暂停入口；Heal 仍为骨架 |
+| 单局 Command | BeginRound、ChooseDefender、TickRound、DamagePlayer、EndRound | 控制轮次与射击身份、感知、攻击和结算 |
+| 表现/适配 | PlayerController、SAInputAdapter、PlayerMotor、PlayerAimPresentation、AudioBridge、ShootingController、EnemyController、EnemyPresentationView、EnemyStatusView、ShootingFeedbackView、CombatAudioView、CombatRoundController、CombatRoundView | 输入/运动/姿态、射击驱动、碰撞注册、效果及独立战斗声音；表现不持有 HP 或重复伤害 |
 
 当前没有正式的跨场景架构启动/关闭和完整重开流程。新增生命周期功能时须先设计，再同步契约。
 
@@ -126,9 +128,19 @@ Core.HackSession 原生事件 → Linking → Unity 业务命令与表现事件
 - 最终相机后采集准星目标，启动后不持续要求瞄准/视线/距离；目标死亡/注销结束且不写H。面板准星右侧带微小死区/惯性，暂停模糊包含牌面。
 - 受管理场景的失焦路径已改为暂停保留；真正禁用/销毁仍释放。无GameplayRuntime的隔离旧场景维持原输入失焦防护。恢复事件可发生在Update之间，ResumePending由下一真实帧消费；该帧保持引擎冻结到零时间门控完成，防止墙上时间跳变。完整所有权与帧顺序见[设计](../openspec/changes/archive/2026-10-04-unity-hacking-loop/design.md)。
 
+## 单机甲实验场的单局生命周期
+
+[DefenderRound](DefenderRound.md) 复用 GameApp、GameplayRuntime、PlayerModel、EnemySystem 和现有骇入宿主。CombatRoundModel 保存轮次、敌人身份、阶段、感知、时钟余量和射线值。CombatRoundSystem 判定射界稳定性、蓄力、锁向、胜负与一次性命中，PlayerSystem 负责扣血和恢复。行为树按搜索、蓄力、巡移的优先级提交意图。
+
+- CombatRoundController 依据上一帧确认的感知移动。DefenderNavigation 在场景侧检查射线两侧余量，按最后目击点筛选可达射位，保存 NavMesh 路径和当前拐点。路径耗尽或受阻后再选路，未目击时只用场地搜索点。重开清空路径与感知计时。
+
+- ShootingController 在 600 执行，CombatRoundController 在 620 先检查敌人存活再结算直射。遮挡检测和开火使用相同射线起点，锁向后冻结方向。暂停沿用 GameplayGate。
+- 结算时关闭玩家输入、运动、骇入和射击组件。保留暂停宿主和结算视图。R 重新注册机甲，复位位置、镜头与运动，生成新轮次、瞄准、射击和骇入宿主身份。重试不重载场景，不重建全局架构。
+- 机甲动作由 EnemyPresentationView 驱动，战斗副本在独立上身层播放受击。DefenderFootworkView 仅在动画求值后校正四足步态与外观高度，不写导航根和业务状态。生命、攻击提示、受击、结算和音效由 CombatRoundView 读取状态表现。静态场景不装配战斗控制器。
+
 ## 已知架构债与下一步
 
-瞄准/输入和 Build Settings 恢复历史见[PROJECT_REVIEW.md](PROJECT_REVIEW.md)。H 冻结、溢出计数与 F 复用已接入。库存、回血、惩罚、敌人 AI 和完整重开流程仍待实现。Wave 目前仅有骨架，线性关卡是否复用它待设计。当前实现与验收边界见[INTERFACE.md](INTERFACE.md)及[TODO.md](TODO.md)。
+瞄准/输入和 Build Settings 恢复历史见[PROJECT_REVIEW.md](PROJECT_REVIEW.md)。H 冻结、溢出计数与 F 复用已接入。库存、回血、惩罚、正式敌人分化和整关重开流程仍待实现。Wave 目前仅有骨架，线性关卡是否复用它待设计。当前实现与验收边界见[INTERFACE.md](INTERFACE.md)及[TODO.md](TODO.md)。
 
 ## Audio 场景清理补充（2026-09-18）
 

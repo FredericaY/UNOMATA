@@ -45,8 +45,11 @@ namespace Unomata.Gameplay
         /// <param name="raw">原始伤害量（已经过调用方计算）</param>
         public void TakeDamage(float raw)
         {
+            if (!(raw > 0) || float.IsInfinity(raw)) return;
             _playerModel.HP.Value = Mathf.Max(0f, _playerModel.HP.Value - raw);
         }
+
+        internal void RestoreHealth() => _playerModel.HP.Value = _playerModel.MaxHp.Value;
 
         /// <summary>
         /// 设置玩家瞄准状态，写入 Model 并广播 AimStateChangedEvent。

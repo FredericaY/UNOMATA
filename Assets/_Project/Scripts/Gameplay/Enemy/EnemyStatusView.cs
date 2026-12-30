@@ -20,6 +20,7 @@ namespace Unomata.Gameplay
         private readonly UnityShotWorldQuery _occlusion = new UnityShotWorldQuery();
         private EnemyViewBinding _binding;
         private HackModel _hack;
+        private CombatRoundModel _round;
         private Canvas _ownedCanvas;
         private void Awake() { _ownedCanvas = _canvas != null ? _canvas : GetComponentInChildren<Canvas>(true); }
         private bool _reported;
@@ -45,6 +46,7 @@ namespace Unomata.Gameplay
             _occlusion.SetIgnoredColliders(ignored);
             _canvas.worldCamera = _camera;
             _hack = GameApp.Interface.GetModel<HackModel>();
+            _round = GameApp.Interface.GetModel<CombatRoundModel>();
             _binding = new EnemyViewBinding(_enemy, Apply, Apply);
         }
         private void Apply(EnemySnapshot state)
@@ -68,7 +70,8 @@ namespace Unomata.Gameplay
                 _binding?.Dispose(); _binding = null;
                 Hide(); return;
             }
-            if (!Data.IsAlive) { Hide(); return; }
+            if (!Data.IsAlive || (_round.State == RoundState.Lost && _round.Enemy == _enemy.Id))
+            { Hide(); return; }
             if (_hackLabel != null && _hack != null)
                 _hackLabel.text = _hack.IsActive && _hack.TargetId == _enemy.Id ? "LINKED" :
                     !_hack.IsActive && _hack.CandidateId == _enemy.Id ? "[F] HACK" : "";

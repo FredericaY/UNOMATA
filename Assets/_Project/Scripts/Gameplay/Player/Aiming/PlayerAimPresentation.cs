@@ -17,6 +17,11 @@ namespace Unomata.Gameplay
         [SerializeField] private PlayerMotor _motor;
         [SerializeField] private Animator _animator;
         [SerializeField] private RuntimeAnimatorController _controller;
+        [SerializeField] private AnimationClip _defeat;
+        private AnimationPlayableOutput _bodyOutput;
+        private AnimationClipPlayable _fall;
+        private CombatRoundModel _round;
+        public bool PlayingDefeat => _initialized && _fall.IsValid();
         [SerializeField] private RigBuilder _rigBuilder;
         [SerializeField] private Rig _torsoRig;
         [SerializeField] private Rig _handsRig;
@@ -123,6 +128,7 @@ namespace Unomata.Gameplay
             _architecture=GameApp.Interface;
             _input=_architecture.GetModel<PlayerInputModel>();
             _aimModel=_architecture.GetModel<AimModel>();
+            if (_defeat != null) _round = _architecture.GetModel<CombatRoundModel>();
             _context=Guid.NewGuid();
             var colliders=GetComponentsInChildren<Collider>(true);
             var ignored=new int[colliders.Length];
@@ -146,8 +152,8 @@ namespace Unomata.Gameplay
             _graph=PlayableGraph.Create(name+"_AimPresentation");
             _graph.SetTimeUpdateMode(DirectorUpdateMode.Manual);
             _animation=AnimatorControllerPlayable.Create(_graph,_controller);
-            var output=AnimationPlayableOutput.Create(_graph,"Locomotion",_animator);
-            output.SetSourcePlayable(_animation);
+            _bodyOutput=AnimationPlayableOutput.Create(_graph,"Locomotion",_animator);
+            _bodyOutput.SetSourcePlayable(_animation);
             if (!_rigBuilder.Build(_graph))
             {
                 _rigBuilder.Clear();
@@ -187,6 +193,7 @@ namespace Unomata.Gameplay
             if (!_motor.isActiveAndEnabled || _motor.MovementFrame!=Time.frameCount)
             {
                 _architecture.SendCommand(new InvalidateAimCommand(_context,Time.frameCount));
+                if (_round != null && _round.State == RoundState.Lost) EvaluateDefeat();
                 return;
             }
             _lastEvaluationFrame=Time.frameCount;
@@ -311,6 +318,29 @@ namespace Unomata.Gameplay
             _focused=focused;
             if(!focused && ContextAlive)
                 _architecture.SendCommand(new InvalidateAimCommand(_context,Time.frameCount));
+        }
+
+        // 只在战斗实验场使用现有图的身体输出。相机退出越肩，死亡动作不驱动位移。
+        private void EvaluateDefeat()
+        {
+            if (!_fall.IsValid())
+            {
+                _aimCamera.Priority = 0;
+                _aimCamera.MoveToTopOfPrioritySubqueue();
+                _torsoRig.weight = _handsRig.weight = _aimWeight = 0;
+                _rigBuilder.SyncLayers();
+                _fall = AnimationClipPlayable.Create(_graph, _defeat);
+                _bodyOutput.SetSourcePlayable(_fall);
+                _fall.Play();
+            }
+            if (_fall.GetTime() < _defeat.length) _graph.Evaluate(_gameClock.Delta);
+            _weapon.SetPositionAndRotation(_rightHand.position, _rightHand.rotation);
+            if (_aimCamera.Follow != null)
+            {
+                float t = Mathf.SmoothStep(0, 1, (float)_fall.GetTime() / _defeat.length);
+                _aimCamera.Follow.rotation = Quaternion.Euler(Mathf.Lerp(_motor.OrbitPitch, 22, t), _motor.OrbitYaw, 0);
+            }
+            _brain.ManualUpdate();
         }
 
         public void ReleaseRuntimeResources() { Release(); }

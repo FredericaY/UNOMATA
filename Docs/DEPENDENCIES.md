@@ -88,7 +88,8 @@ manifest 配置了名为 Unity China 的 scoped registry：`https://packages.uni
 | SciFiArena (Sci fi 2in1) | 竞技场场景（含 Arena 1 / Arena 2 两套） | `Assets/ThirdParty/Environment/SciFiArena/` | ✅ 已迁移-材质 URP 兼容 |
 | SciFiEffects (FORGE3D) | 科幻 VFX 特效（爆炸 / 能量 / Warp / Holographic / Turret 等） | `Assets/ThirdParty/VFX/SciFiEffects/` | ⚠ 已迁移-19 mat Shader 缺失 + FORGE3D 框架依赖（详见下方注） |
 | SciFiWeaponsBulletHell | 科幻武器音效（射击 / 爆炸 / UI） | `Assets/ThirdParty/Audio/SciFiWeaponsBulletHell/` | ✅ 已迁移 |
-| BehaviorDesigner (Opsive) | 敌人 AI Behavior Tree 框架 | `Assets/ThirdParty/AI/BehaviorDesigner/` | ✅ 已迁移-Sandbox demo |
+| BehaviorDesigner (Opsive) | 敌人 AI Behavior Tree 框架 | `Assets/ThirdParty/AI/BehaviorDesigner/` | 已用于 [Defender 单局实验](DefenderRound.md)的优先选择树 |
+| Unity 内置 NavMesh | 从实验场静态碰撞体烘焙路径，运行时注册和移除 | `Assets/_Project/Settings/Combat/Enemies/DefenderDeck.asset` | 使用引擎 AI 模块，未添加包 |
 | TextMesh Pro 资源 | 敌人头顶字体与基础 UI 支持 | `Assets/ThirdParty/UI/TextMeshPro/` | ✅ 已归位并验证；来源 TMP 3.0.7 导入及既有共享资源 |
 | UI包（后续可选） | 后续美术打磨/主菜单素材 | `Assets/ThirdParty/UI/<PackageName>/` | 非当前前置；unity-hacking-loop使用已有UGUI/TMP，未新增采购 |
 
@@ -230,6 +231,12 @@ R_Shoot / R_AimIdle_AutoShoot 实测长度约 0.967 秒、带 SwitchSocket 事�
 - 项目 `Settings/Combat/Enemies/` 保存表现与数值配置；原 EnemyCapsule 迁移到立即隐藏的独立 View，保留胶囊回归。
 - 头顶 UI 使用现有 UGUI/TMP 包；字体直接引用 `Assets/ThirdParty/UI/TextMeshPro/Resources/Fonts & Materials/LiberationSans SDF.asset` 及其已有 atlas/material。为补齐初始化新增项目 `Settings/Resources/TMP Settings.asset`，验收后用户导入的 TMP 示例与重复配置已按资产规则清理，不引入外部字体。
 - 本节省略前缀的项目路径均位于 `Assets/_Project/`；引擎/包无升级，原资产来源版本与授权缺项继续保持待补，不推断再分发许可。当前采用链路的运行证据见 [ENEMY_PRESENTATION.md](ENEMY_PRESENTATION.md)。
+
+## Defender 战斗实验场（2026-12-30）
+
+- [实验场组装入口](../Assets/_Project/Editor/Validation/DefenderRoundSetup.cs)在项目目录维护独立的 `DefenderCombat.controller`。Walk、Run、Charge、Fire 分别取自原 MechPack 的 walk、run、skillstart、attack。Recoil 从项目 Hit 副本提取躯干旋转曲线。静态场沿用原三状态控制器。
+- `Assets/_Project/Animations/Player/Defeat.anim` 来自 CombatGirls 的 `RifleGirl/Animations/Normal/R_Die_F.fbx`，在项目副本去除动画事件。蓄力、锁向与开火复用已有 SciFiWeaponsBulletHell 音效。原供应商素材、版本及授权核对范围保持不变。
+- 导航数据和射线材质位于 `Assets/_Project/Settings/Combat/Enemies/`。使用现有 Behavior Designer 与 Unity 内置 NavMesh，未变更包依赖。验收记录见[单局战斗](DefenderRound.md)。
 
 ## TextMesh Pro 资源归位（2026-09-19）
 

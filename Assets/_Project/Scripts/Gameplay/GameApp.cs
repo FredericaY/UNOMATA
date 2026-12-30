@@ -16,6 +16,7 @@ namespace Unomata.Gameplay
             this.RegisterModel<GamePauseModel>(new GamePauseModel());
             this.RegisterModel<GameplayClockModel>(new GameplayClockModel());
             this.RegisterModel<HackModel>(new HackModel());
+            this.RegisterModel(new CombatRoundModel());
 
             this.RegisterUtility<IAimWorldQuery>(new UnityAimWorldQuery());
             this.RegisterUtility<IShotWorldQuery>(new UnityShotWorldQuery());
@@ -32,6 +33,7 @@ namespace Unomata.Gameplay
             this.RegisterSystem<ShootingSystem>(new ShootingSystem());
             this.RegisterSystem<HackSystem>(new HackSystem());
             this.RegisterSystem<GameplayRuntimeSystem>(new GameplayRuntimeSystem());
+            this.RegisterSystem(new CombatRoundSystem());
         }
     }
 }

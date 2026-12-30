@@ -1,16 +1,22 @@
+using System;
 using QFramework;
+using UnityEngine;
 
 namespace Unomata.Gameplay
 {
-    /// <summary>
-    /// 对玩家造成伤害指令，由敌人 AI (B3b) 或其他伤害来源调用。
-    /// TODO (B3b): 填充实现——调用 this.GetSystem&lt;PlayerSystem&gt;().TakeDamage(damage)。
-    /// </summary>
-    public class DamagePlayerCommand : AbstractCommand
+    /// <summary>提交射击的首个碰撞，伤害量只取本局配置。无参命令无效。</summary>
+    public sealed class DamagePlayerCommand : AbstractCommand
     {
-        protected override void OnExecute()
-        {
-            // TODO (B3b): 填充：调用 PlayerSystem.TakeDamage(damage)
-        }
+        private readonly Guid _round, _enemy;
+        private readonly int _shot;
+        private readonly bool _hit;
+        private readonly Vector3 _end;
+
+        public DamagePlayerCommand() { }
+        internal DamagePlayerCommand(Guid round, Guid enemy, int shot, bool hit, Vector3 end)
+        { _round = round; _enemy = enemy; _shot = shot; _hit = hit; _end = end; }
+
+        protected override void OnExecute() =>
+            this.GetSystem<CombatRoundSystem>().Resolve(_round, _enemy, _shot, _hit, _end);
     }
 }

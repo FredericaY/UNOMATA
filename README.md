@@ -4,11 +4,11 @@ UNOMATA combines third-person shooting with a real-time, UNO-inspired card chain
 
 ## Current status
 
-**2026-12-29 — [Current plan](Docs/TODO.md).** The [Freight 03 sandbox](Docs/Art/Freight03.md) pairs five original Blender modules with the approved hacking panel. The prototype was [archived](openspec/changes/archive/2026-12-29-prototype-freight-transfer-kit/tasks.md) after a positive playtest. Next up is the design of one small enemy, followed by combat tests in a modular room, a playable linear level and a large final boss. Endless waves are on hold.
+**2026-12-30 — [Defender combat round](Docs/DefenderRound.md) accepted and [archived](openspec/changes/archive/2026-12-30-defender-combat-round/tasks.md).** The one-on-one sandbox supports telegraphed shots, flanking, player damage, victory, defeat and R to retry. Playtesting led to improved foot contact, movement and targeting around cover. [Freight 03](Docs/Art/Freight03.md) remains a static showcase. Both scenes are development sandboxes. [Next](Docs/TODO.md) we will prototype a heavy security unit and an agile hunter. A separate linear level and one final boss are planned. The boss design is still open.
 
 **2026-10-04 — hacking, pause and target connection accepted and archived:** The user confirmed final acceptance, including the cyan line from the active enemy to the floating panel. All 47 tasks are complete and ten capabilities are synced to main specs; see the [archived change](openspec/changes/archive/2026-10-04-unity-hacking-loop/proposal.md) and [evidence record](Docs/HACKING_LOOP.md). Original measurements, including the local 90–96fps result at a 120fps target, remain unchanged. Player resources and Player/IL2CPP remain future work.
 
-Recovery accepted by the user on **2026-09-18**. The pre-restart baseline was commit `b501cde` (2026-06-01). This remains an early prototype without a complete gameplay loop.
+Recovery was accepted on **2026-09-18**. The pre-restart baseline was commit `b501cde` (2026-06-01). At that point the prototype lacked a complete combat round.
 
 - Implemented: card types, validation and option generation in the standalone Core; character/model integration, movement, aim cameras, QFramework input and audio bridges in Unity.
 - Accepted and archived on **2026-09-18**: [over-shoulder aiming and locomotion repair](openspec/changes/archive/2026-09-18-fix-over-shoulder-aim-locomotion/proposal.md). SampleScene now provides consistent muzzle alignment and two-hand grips, smooth movement blending, forward-only aimed sprint, and continuous jump poses. A/D/S and diagonals walk while aiming even with Shift; ordinary sprint remains available. Automated geometry, movement, input, lifecycle and 30/60/120fps checks are recorded separately from the user's final visual, audio and focus-recovery acceptance. All 47 tasks are complete and four capabilities are synced to main specs. See the [animation record](Docs/AboutTheAnimation.md). The superseded IK change remains historical reference.
@@ -47,11 +47,11 @@ UNOMATA 将第三人称射击与受 UNO 启发的实时接龙骇入结合，让�
 
 ## 当前状态
 
-**2026-12-29 [近期计划](Docs/TODO.md)** [03 号货运廊试景](Docs/Art/Freight03.md)已接入五件原创 Blender 模块与已验收的骇入面板，试玩反馈良好，已[归档](openspec/changes/archive/2026-12-29-prototype-freight-transfer-kit/tasks.md)。下一步设计一种小型敌人，随后在模块化样板间验证战斗，再推进完整线性关卡和大型关底 Boss。无限波次暂缓。
+**2026-12-30 [Defender 战斗实验](Docs/DefenderRound.md)已验收并[归档](openspec/changes/archive/2026-12-30-defender-combat-round/tasks.md)。** 单局已接通蓄力直射、主动换位、玩家受伤、胜负和 R 重试。试玩后修正机甲贴地、步态和柜角锁定。[03 号货运廊](Docs/Art/Freight03.md)保留静态展示，两处均为实验场。[下一步](Docs/TODO.md)分别制作重型安保机与敏捷猎杀机。正式线性关卡另建，关底设一位 Boss，设计待讨论。
 
 **2026-10-04 — 骇入、暂停及目标连线已验收归档**：用户确认包括当前敌人与漂浮面板青色连线在内的最终验收通过，47/47项完成，十份能力已同步正式规格。见[归档change](openspec/changes/archive/2026-10-04-unity-hacking-loop/proposal.md)和[验收记录](Docs/HACKING_LOOP.md)。120fps目标下本机90–96fps等原始实测保持不变。玩家资源及Player/IL2CPP仍留后续。
 
-**2026-09-18** 用户确认恢复阶段完成，项目已回到暂停开发时的基线。重启前基线为 `b501cde`（2026-06-01）；完整游戏循环仍未实现。
+**2026-09-18** 用户确认恢复阶段完成，项目回到暂停开发时的基线。重启前基线为 `b501cde`（2026-06-01），当时尚未实现单局战斗循环。
 
 - 已实现：独立 Core 的类型、接牌判定、选项生成；Unity 的角色/模型整合、移动、瞄准相机、QFramework 输入与音频桥接。
 - **2026-09-18 已验收并归档**：[移动与越肩瞄准修复](openspec/changes/archive/2026-09-18-fix-over-shoulder-aim-locomotion/proposal.md)。SampleScene 已具备一致枪口对齐、双手握枪、平滑运动混合、仅纯向前举枪奔跑及连续跳跃姿态。举枪 A/S/D 与斜向即使 Shift 也走路，普通奔跑保留。几何、动作、输入、生命周期及 30/60/120fps 自动证据与用户最终视觉、听感和失焦恢复验收分别记录；47 项任务全部完成，四项能力已同步主规格。见 [动画记录](Docs/AboutTheAnimation.md)。被替代的旧 IK change 保留历史参考。

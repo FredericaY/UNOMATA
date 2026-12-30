@@ -4,14 +4,15 @@
 > 两端开发必须严格遵守此约定，禁止绕过此文档直接跨层调用。
 > 接口变更需双方确认后更新本文档，再同步实现。
 
-## 实现状态（2026-10-04；骇入及追加目标连线已验收归档）
+## 实现状态（2026-12-30，骇入及追加目标连线已验收归档）
 
 | 状态 | 内容 |
 |---|---|
 | 已实现 | CardData、枚举、HackDifficultyConfig、HackSession、只读 HackResult、8 个正式事件、计时、奖励池、满档与三种结束路径 |
 | 已实现的内部逻辑 | SessionState、CardChainRules、OptionGenerator；均为 internal，生成器保留逻辑权重并按牌值去重，返回数据隔离 |
 | 已验证 | 同源 net8.0/netstandard2.1 构建、333 项 .NET 测试及 Console；生成库已在 Unity Editor 实际导入，Edit/Play 会话与生命周期验证通过，见 [接入报告](CORE_COMPATIBILITY.md) |
-| 已验收归档 | HackSystem/Linking、空间UI/目标连线、F/数字键、H期限及全局暂停；真实证据见[HACKING_LOOP](HACKING_LOOP.md)。玩家HP/SyncRate/回复库存仍为后续 |
+| 已验收归档 | HackSystem/Linking、空间UI/目标连线、F/数字键、H期限及全局暂停；真实证据见[HACKING_LOOP](HACKING_LOOP.md)。SyncRate/回复库存仍为后续 |
+| 2026-12-30 实验场 | [单局战斗](DefenderRound.md)接入现有 PlayerModel.HP，未扩展 Core 接口 |
 | 后续扩展 | Combo/同时多会话不实现。当前目标身份由Unity宿主管理；TargetId/OnComboTriggered不是HackSession成员 |
 
 运行源码唯一位于 `CardChainCore/src/Unomata.Core/`；Unity 消费 `Assets/_Project/Plugins/Unomata.Core/Unomata.Core.dll` 的 netstandard2.1 产物，公开成员/事件保持。正式Gameplay已消费该库并通过Editor运行验收，Player/IL2CPP仍未验证。没有 CardData.CanFollow。Core 结果已实现：未满档 H=ChainCount/BasePot，满档后 H=冻结 MaxPot/BasePot；溢出不增加 H，三种结束均保留收益。Unity 后续用 IsMaxReached 执行满档免罚，不能以 H>=1 判断是否满档。
@@ -38,6 +39,13 @@
 ```
 
 ---
+
+### 单局战斗的 Unity 内部约定（2026-12-30，开发实验场）
+
+- `GameApp.Interface` 下的 `CombatRoundModel` 提供 Id、Enemy、State、Phase、Remaining、Shots、Origin、Direction、Impact。Playing 期间有效。Won / Lost 只接受新的重试输入。玩家生命只读取 `PlayerModel.HP / MaxHp`。
+- `TickRoundCommand` 分别传递可见点和横向射界是否通畅。中心线命中才有可见点。Visible 表示当帧实际可见，LastSeen 只在可见时更新。短暂遮挡期间 Phase 可保持 Track，瞬间露头时也可保持 Search，行为树不能仅凭 Visible 切换分支。
+- `DamagePlayerCommand` 的内部构造接收轮次、敌人、射击序号、是否击中玩家和首个交点。命中与未命中均消费一次待结算射击。来源不匹配、非当前帧、重复、暂停、旧局及无参调用均不扣血。伤害取单局配置，PlayerSystem 确保生命不低于零。
+- 非致命伤害不触发 Core 结束或惩罚。终局停用骇入宿主，未完成的会话直接释放，重试不继承上一局减抗。Gameplay 时钟上下文可跨轮次保留。
 
 ## 二、Core 层对外暴露的类
 
